@@ -1,0 +1,9 @@
+# Keep this file. For the flogal-sites project (Root Directory `engine`) it takes
+# precedence over the repo-root .vercelignore, which lists `engine/` so that
+# flogalhq.com never serves this folder.
+node_modules/
+.next/
+public/shared/
+test-results/
+playwright-report/
+.env*

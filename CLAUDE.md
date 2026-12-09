@@ -9,6 +9,9 @@ properties -> properties.flogalhq.com, admin -> admin.flogalhq.com.
 One push to main redeploys ALL FIVE projects — eyeball each after push.
 This repo does NOT contain the apps platform (separate flogal-apps repo),
 industrial/, rrtl/, or jd-hauling/.
+`engine/` is the one folder with a build step (Next.js): the Website Engine
+that renders company sites on its own Vercel project `flogal-sites`;
+everything else stays static, no build, no dependencies.
 
 ## Serving model (load-bearing)
 - sales/carriers/properties/admin projects are rooted at their sites/<name>
@@ -33,8 +36,9 @@ industrial/, rrtl/, or jd-hauling/.
 - NEVER run git add/commit/push (blocked by .claude/settings.json). Carlos
   reviews the diff and pushes manually.
 - Do not touch _archive/ (blocked by settings).
-- Do not create pages or links for rrtl, jd-hauling, or industrial sites.
-  They do not exist yet; blocked until authority/compliance is confirmed.
+- Do not create pages or links for rrtl, jd-hauling, or industrial sites
+  except inside `engine/`, behind the identity flag, never linked from the
+  five sites, never on a public domain until Legal clears it.
 - Do not change written copy beyond what link fixes and structural uniformity
   require. Public copy must never imply authority, licensing, or guarantees;
   entity/authority claims are STOP-AND-FLAG (adjudicated boundary lives in
@@ -57,6 +61,7 @@ flogalhq: index, about/, careers/, privacy/, terms/, sms-terms/, account-deletio
 carriers: index, aggregate-hauling/, equipment-transport/, portal/ (mock
 dashboard, ~27 inert buttons BY DESIGN), portal/login
 admin: redirect → apps.flogalhq.com/staff (internal front door; static portal retired 2026-09; folder pending archive)
+engine: see engine/README.md
 
 ## Verification loop (green = done; run after EVERY task)
 `node scripts/check-links.mjs`        broken internal links/assets, empty

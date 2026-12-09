@@ -160,6 +160,10 @@ REJECTED ALTERNATIVES:
   now so the legal unblock becomes a copy drop, not an architecture session.
   Rejected.
 
+2026-12-08 DECISION: new company sites (rrtl, jd-hauling, industrial) are
+engine sites (`engine/`), not sibling static folders. The five existing sites
+stay static.
+
 ## 4. Design-token system across 5+ sites
 OPEN QUESTION: tokens.css extends brand.css via @import with one --accent
 override per site; admin keeps its native JS accent system. Does this scale to
@@ -235,11 +239,14 @@ limiting/notification on submit (email-on-inquiry, spam control beyond RLS);
 (3) it takes payments or file uploads; (4) it gates CONTENT on auth such that
 RLS row filtering isn't sufficient (per-user documents, portals with private
 data). Migration path when triggered: the endpoint/logic lands in flogal-apps;
-the website keeps its static shell and calls the endpoint client-side. This
-repo never gains a build step, server code, or secrets, and the per-site
-Vercel root model is untouched because dynamism stays in fetch calls.
+the website keeps its static shell and calls the endpoint client-side. The
+five static sites never gain a build step or server code; `engine/` is the
+one exception (2026-12-08). No secrets are committed to this repo, and the
+per-site Vercel root model is untouched because dynamism stays in fetch calls.
 2026-09: admin portal crossed trigger (3) (photo uploads) → moved to
 flogal-apps `/sales`; sales.flogalhq.com reads `public_sales_listings`.
+2026-12-08: trigger (2) has fired for `engine/` only (multi-company rendering
+and server-validated forms). Server validation lives in flogal-apps, not here.
 
 REASONING:
 - The pattern already works in production: sales/index.html renders inventory

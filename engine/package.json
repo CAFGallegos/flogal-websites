@@ -1,0 +1,43 @@
+{
+  "name": "flogal-sites",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "predev": "node tools/copy-shared.mjs",
+    "dev": "next dev",
+    "prebuild": "node tools/copy-shared.mjs && vitest run tests/unit/config.test.ts",
+    "build": "next build",
+    "start": "next start",
+    "stamp": "node tools/stamp.mjs",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "npm run lint && npm run typecheck && npm run build && npm run test && npm run test:e2e"
+  },
+  "overrides": {
+    "postcss": "8.5.34"
+  },
+  "dependencies": {
+    "next": "15.5.29",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/eslintrc": "3.3.7",
+    "@playwright/test": "1.63.0",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "15.5.29",
+    "playwright-core": "1.63.0",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

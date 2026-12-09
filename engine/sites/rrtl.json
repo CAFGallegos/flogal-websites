@@ -1,0 +1,131 @@
+{
+  "siteKey": "rrtl",
+  "companyId": "53f78217-1210-41d0-b57c-c4588bccd16e",
+  "template": "trucking-company-v1",
+  "brand": {
+    "logoPath": null,
+    "accent": "#0A72CF",
+    "displayName": "RRTL"
+  },
+  "legal": {
+    "publicIdentityCleared": false,
+    "clearedBy": null,
+    "clearedRef": null,
+    "legalName": "RRTL LLC",
+    "privacyUrl": "https://www.flogalhq.com/privacy",
+    "smsTermsUrl": "https://www.flogalhq.com/sms-terms",
+    "affiliationLine": null
+  },
+  "contact": {
+    "phone": "[PENDING: John]",
+    "email": "jobs@flogalhq.com",
+    "address": "[PENDING: John]",
+    "hours": { "en": "[PENDING: John]", "es": "[PENDING: John]" }
+  },
+  "nav": ["home", "careers", "contact"],
+  "home": {
+    "eyebrow": { "en": "Driver careers", "es": "Empleos para choferes" },
+    "title": { "en": "Drive with {employer}", "es": "Maneja con {employer}" },
+    "lede": {
+      "en": "Who we are, where we run and what we haul: [PENDING: John]",
+      "es": "Quiénes somos, por dónde manejamos y qué cargamos: [PENDING: John]"
+    },
+    "heroPhoto": null,
+    "proof": [
+      { "title": { "en": "Home time", "es": "Tiempo en casa" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
+      { "title": { "en": "Schedule", "es": "Horario" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
+      { "title": { "en": "Equipment", "es": "Equipo" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } }
+    ],
+    "offer": [
+      { "title": { "en": "Pay plan", "es": "Plan de pago" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
+      { "title": { "en": "Gross pay range", "es": "Rango de pago bruto" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
+      { "title": { "en": "Benefits", "es": "Beneficios" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } }
+    ]
+  },
+  "careers": {
+    "intro": {
+      "en": "Open positions at {employer}, what the job offers and how to apply.",
+      "es": "Vacantes en {employer}, qué ofrece el trabajo y cómo aplicar."
+    },
+    "proposition": [
+      { "title": { "en": "Pay plan", "es": "Plan de pago" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
+      { "title": { "en": "Gross pay range", "es": "Rango de pago bruto" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
+      { "title": { "en": "Home time", "es": "Tiempo en casa" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
+      { "title": { "en": "Schedule", "es": "Horario" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
+      { "title": { "en": "Equipment", "es": "Equipo" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
+      { "title": { "en": "Benefits", "es": "Beneficios" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } }
+    ],
+    "requirements": [
+      { "title": { "en": "CDL class", "es": "Clase de CDL" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
+      { "title": { "en": "Minimum age", "es": "Edad mínima" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
+      { "title": { "en": "Experience", "es": "Experiencia" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
+      { "title": { "en": "Endorsements", "es": "Endosos" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
+      { "title": { "en": "Driving record", "es": "Historial de manejo" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } }
+    ],
+    "steps": [
+      { "title": { "en": "Apply", "es": "Aplica" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
+      { "title": { "en": "Talk with us", "es": "Habla con nosotros" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
+      { "title": { "en": "Start", "es": "Empieza" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } }
+    ],
+    "response": {
+      "en": "Who answers and how fast: [PENDING: John]",
+      "es": "Quién responde y en cuánto tiempo: [PENDING: John]"
+    }
+  },
+  "vacancies": [
+    {
+      "title": { "en": "Draft position [PENDING: John]", "es": "Puesto en borrador [PENDING: John]" },
+      "slug": "draft-position",
+      "city": "[PENDING: John]",
+      "state": "[PENDING: John]",
+      "employmentType": "[PENDING: John]",
+      "scheduleText": { "en": "[PENDING: John]", "es": "[PENDING: John]" },
+      "payText": { "en": "[PENDING: John]", "es": "[PENDING: John]" },
+      "payTextVersion": null,
+      "requirements": [{ "en": "[PENDING: John]", "es": "[PENDING: John]" }],
+      "descriptionEn": "What the job is: [PENDING: John]",
+      "descriptionEs": "De qué se trata el trabajo: [PENDING: John]",
+      "datePosted": "[PENDING: John]",
+      "validThrough": "[PENDING: John]",
+      "identifier": "[PENDING: John]",
+      "public": true
+    }
+  ],
+  "forms": {
+    "apply": {
+      "fields": [
+        "first_name", "last_name", "mobile", "email", "city", "cdl_a",
+        "years_class_a", "dump_experience", "earliest_start", "how_heard", "sms_consent"
+      ],
+      "howHeard": [
+        { "value": "indeed", "label": { "en": "Indeed", "es": "Indeed" } },
+        { "value": "facebook", "label": { "en": "Facebook", "es": "Facebook" } },
+        { "value": "google", "label": { "en": "Google", "es": "Google" } },
+        { "value": "referral", "label": { "en": "A friend or coworker", "es": "Un amigo o compañero" } },
+        { "value": "saw_truck", "label": { "en": "Saw a truck", "es": "Vi un camión" } },
+        { "value": "other", "label": { "en": "Other", "es": "Otro" } }
+      ],
+      "consentLabel": null,
+      "consentWordingVersion": null,
+      "consentLabelVersion": null,
+      "formVersion": "apply-draft-1",
+      "fallback": {
+        "en": "Call or text [PENDING: John] at {phone} or email {email}.",
+        "es": "Llama o manda un texto a [PENDING: John] al {phone} o escribe a {email}."
+      },
+      "nextSteps": { "en": "[PENDING: John]", "es": "[PENDING: John]" }
+    }
+  },
+  "intake": {
+    "enabled": false,
+    "endpoint": "https://apps.flogalhq.com/api/public/leads",
+    "siteToken": null
+  },
+  "seo": {
+    "canonicalHost": "[LEGAL PENDING]",
+    "title": { "en": "Driver careers", "es": "Empleos para choferes" },
+    "description": { "en": "Open driving positions and how to apply.", "es": "Vacantes para choferes y cómo aplicar." }
+  },
+  "i18n": { "default": "en", "es": true },
+  "approvals": {}
+}
