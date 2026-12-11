@@ -172,6 +172,9 @@ a.position:hover .card-link{text-decoration:underline;text-underline-offset:4px;
 .consent{display:flex;gap:12px;align-items:flex-start;min-height:44px;font-size:14px;line-height:1.5;color:var(--navy);cursor:pointer;}
 .consent input{flex:none;width:20px;height:20px;margin:1px 0 0;}
 .consent a{color:var(--accent-ink-light);text-decoration:underline;text-underline-offset:3px;}
+/* Same words, one compact block: the first sentence beside the box, the rest under it in smaller muted type. */
+.consent-lead{display:block;font-weight:400;color:var(--navy);}
+.consent-more{display:block;margin-top:4px;font-size:13px;line-height:1.5;color:var(--fg-muted);}
 /* On the calendar button inside a date field the field stops matching :focus. */
 .field input[type="date"]:focus-within:not(:focus){outline:2px solid #0A72CF;outline-offset:2px;box-shadow:0 0 0 2px #FFFFFF;}
 /* Legal's lines in the form (JOB-ENG-01 above the fields, JOB-FRM-01 under them). */

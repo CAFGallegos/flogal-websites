@@ -372,6 +372,40 @@ describe("consent capture on the form", () => {
     for (const locale of LOCALES) expect(form(rrtl(), locale)).not.toMatch(/name="[^"]*\bip\b[^"]*"|ip_address|remote_addr/i);
   });
 
+  // SITE-ENGINE-1d task 1: one compact block, same words. The split is layout only.
+  const label = (page: string) => /<label class="consent">[\s\S]*?<\/label>/.exec(page)![0];
+  const LEAD = { en: "Text me about my application.", es: "Envíenme mensajes de texto sobre mi solicitud." };
+
+  it("the consent label reads exactly the stored text, in both languages, flag on and flag off", () => {
+    for (const locale of LOCALES) {
+      const stored = committed.legalCopy["JOB-SMS-01"][locale];
+      expect(squash(textOf(label(form(clearedRrtl(), locale)))), `flag on ${locale}`).toBe(stored);
+      const projected = toPublicSite(rrtl(), { draft: false }).legalCopy["JOB-SMS-01"][locale];
+      expect(projected).not.toMatch(/RRTL/);
+      expect(squash(textOf(label(form(rrtl(), locale)))), `flag off ${locale}`).toBe(projected);
+      expect(/<input[^>]*name="sms_consent"[^>]*>/.exec(label(form(clearedRrtl(), locale)))![0]).not.toMatch(/checked/);
+    }
+  });
+
+  it("the first sentence is the ticked line and the rest sits under it, links inline", () => {
+    for (const locale of LOCALES) {
+      const page = label(form(rrtl(), locale));
+      expect(page, locale).toContain(`<span class="consent-lead">${LEAD[locale]}</span>`);
+      const more = /<span class="consent-more">([\s\S]*?)<\/span>/.exec(page)![1]!;
+      expect(more.startsWith(LEAD[locale]), locale).toBe(false);
+      expect(more, locale).toContain(locale === "en" ? ">Text Message Terms</a>" : ">Términos de Mensajes de Texto</a>");
+      expect(more, locale).toContain(locale === "en" ? ">Applicant Privacy Notice</a>" : ">Aviso de Privacidad para Solicitantes</a>");
+    }
+  });
+
+  it("a label with no sentence end shows whole as the ticked line", () => {
+    const site = rrtl();
+    delete site.approvals["JOB-SMS-01"];
+    const page = label(form(site));
+    expect(page).toContain('<span class="consent-lead">[LEGAL PENDING]</span>');
+    expect(page).not.toContain("consent-more");
+  });
+
   it("names no wording version when the label shown is not the signed one", () => {
     const site = rrtl();
     delete site.approvals["JOB-SMS-01"];

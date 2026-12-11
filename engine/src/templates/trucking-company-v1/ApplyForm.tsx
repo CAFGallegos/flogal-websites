@@ -15,10 +15,17 @@ import { Linked } from "./Linked";
 
 export const CONSENT_WORDING = "JOB-SMS-01";
 
+/** The first sentence and the rest, split at the first ". "; lead + " " + rest is the text again. */
+export function splitLead(text: string): [string, string] {
+  const end = text.indexOf(". ");
+  return end < 0 ? [text, ""] : [text.slice(0, end + 1), text.slice(end + 2)];
+}
+
 export function ApplyForm({ view, renderedAt }: { view: View; renderedAt: number }) {
   const { site, locale, t, attribution, href } = view;
   const words = t.form;
   const consent = site.legalCopy[CONSENT_WORDING];
+  const [lead, more] = splitLead(consent[locale]);
   const english = site.legalCopy["JOB-ENG-01"];
   const firstContact = site.legalCopy["JOB-FRM-01"];
 
@@ -81,7 +88,20 @@ export function ApplyForm({ view, renderedAt }: { view: View; renderedAt: number
         <label className="consent">
           <input type="checkbox" name="sms_consent" value="yes" />
           <span>
-            <Linked text={consent[locale]} links={consent.links} locale={locale} href={href} /> <Draft on={consent.draft} label={t.draft} />
+            {/* One compact block, same words: the first sentence is the ticked line, the rest sits under it
+                in smaller type. Layout only: the label still reads the whole text, so the stamp is unchanged. */}
+            <span className="consent-lead">
+              <Linked text={lead} links={consent.links} locale={locale} href={href} />
+            </span>
+            {more && (
+              <>
+                {" "}
+                <span className="consent-more">
+                  <Linked text={more} links={consent.links} locale={locale} href={href} />
+                </span>
+              </>
+            )}{" "}
+            <Draft on={consent.draft} label={t.draft} />
           </span>
         </label>
       )}
