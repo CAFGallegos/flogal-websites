@@ -80,7 +80,9 @@ export function PageView({
         cta={{ href: href("/careers#apply"), label: t.apply }}
         labels={{ menu: t.menu, nav: t.mainNav }}
       />
-      <main id="main">{content}</main>
+      <main id="main" className={site.layout.density === "compact" ? "density-compact" : undefined}>
+        {content}
+      </main>
       <footer className="footer">
         <div className="footer-inner">
           <div className="footer-top">

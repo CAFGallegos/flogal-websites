@@ -50,6 +50,48 @@ Edit shared styles in the root `shared/` folder only.
 6. `intake.siteToken` is always `null`. No secret belongs in a site config.
 7. `npm run build`. A bad config stops it and says which field.
 
+## New company site (checklist)
+
+What it takes today to stand up a second company on `trucking-company-v1`, with its own look and
+no code. The template, the gates and the tests are shared; only the config file differs.
+
+1. **Config.** Copy `sites/rrtl.json` to `sites/<key>.json`, set `siteKey` and `companyId` (the
+   company's id in the apps platform; never guess it), and follow "Add a company" above. Leave
+   `legal.publicIdentityCleared` off, `brand.logoPath` null, `approvals` `{}`, and `domains.json`
+   unchanged.
+2. **Look.** Presentation keys, all optional; leaving one out keeps the default:
+   - `brand.accent`: one `#RRGGBB`. The text inks are derived so it stays readable on light and
+     dark grounds. Use the standard's colours (`docs/design-standard.md` section 1).
+   - `layout.homeSections`: which home sections show, in order, from `"proof"`, `"offer"`,
+     `"steps"` (default all three in that order). The proof strip sits in the hero while it comes
+     first; anywhere else it is its own dark band. An empty list leaves the hero alone.
+   - `layout.hero`: `"left"` (default) or `"center"`.
+   - `layout.density`: `"comfortable"` (default) or `"compact"`.
+   The validator refuses anything else under `layout`. Not keys, on purpose: fonts (the five
+   sites' one stack, Satoshi with JetBrains Mono for data), the footer groups (the Legal group with
+   the privacy notice and text terms is on every site) and the button style (the standard's
+   primary and glass buttons).
+3. **Legal clears, before the flag.** Legal's seven blocks (`legalCopy`) as Legal wrote them for
+   this company, the affiliation ruling (before any logo), and the written identity clearance
+   with its three references ("The identity flag").
+4. **Carlos stamps.** Every block of copy is stamped with `npm run stamp` only after its owner
+   signs it ("Copy approval"); until then it reads `[LEGAL PENDING]`. Layout keys are not copy and
+   need no stamp.
+5. **Preview.** `npm run build`, then
+   `ENGINE_SHOW_UNAPPROVED=1 ENGINE_PREVIEW_SITE=<key> npm start` for the draft view (unsigned
+   copy shown with a band), or without `ENGINE_SHOW_UNAPPROVED` for what the public would see.
+   `npm run check` validates every config listed in `sites/registry.ts`; its browser tests run against the `rrtl`
+   preview (`playwright.config.ts`), so point them at the new key to test it in a browser.
+6. **Domain day** stays its own step (see "Which host shows what").
+
+Proof it works: `tests/fixtures/site.ts` `reuseSite()` is a second fictional company with a
+different accent, section order, one section off, a centred hero and compact density, and
+`tests/unit/reuse.test.tsx` runs both fictional sites through the same template and gates.
+
+Needs code, not keys: a different page structure (other routes, another form, a photo-led hero
+for a company with no hero photo) is a second template folder under `src/templates/`, listed in
+the schema's `template` values. Not built.
+
 ## The identity flag
 
 `legal.publicIdentityCleared` decides whether the company is named anywhere: pages, titles,

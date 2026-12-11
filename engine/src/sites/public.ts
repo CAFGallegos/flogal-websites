@@ -12,7 +12,7 @@
 // then the tokens (values only with the flag on), then, with the flag off, the name mask over every string.
 import { approvalOf, LEGAL_BLOCKS } from "./approval";
 import { employerName, isCleared, maskName } from "./employer";
-import type { HeroPhoto, LegalBlockId, LegalLink, Locale, SiteConfig, Text, Vacancy } from "./schema";
+import { LAYOUT_DEFAULTS, type HeroPhoto, type Layout, type LegalBlockId, type LegalLink, type Locale, type SiteConfig, type Text, type Vacancy } from "./schema";
 import { fillTokens, hasToken } from "./tokens";
 
 type Mark = { draft?: true };
@@ -51,6 +51,8 @@ export interface PublicSite {
   intake: { enabled: boolean };
   seo: { title: PText; description: PText };
   i18n: SiteConfig["i18n"];
+  /** Presentation keys with their defaults filled in. */
+  layout: Required<Layout>;
 }
 
 const DEFAULT_SEO: PublicSite["seo"] = {
@@ -197,6 +199,12 @@ export function toPublicSite(site: SiteConfig, options: { draft?: boolean } = {}
         description: cleared && approved("seo.description") ? site.seo.description : DEFAULT_SEO.description,
       },
       i18n: site.i18n,
+      // Field by field like the rest: only the three presentation keys, never anything else under `layout`.
+      layout: {
+        homeSections: [...(site.layout?.homeSections ?? LAYOUT_DEFAULTS.homeSections)],
+        hero: site.layout?.hero ?? LAYOUT_DEFAULTS.hero,
+        density: site.layout?.density ?? LAYOUT_DEFAULTS.density,
+      },
     },
     words,
     cleared ? (s) => s : (s) => maskName(s, site),

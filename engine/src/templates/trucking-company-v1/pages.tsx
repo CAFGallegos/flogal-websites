@@ -1,10 +1,10 @@
 // The text pages, after flogalhq.com/careers: eyebrow, H1, sections.
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { PLegal, PVacancy } from "@/sites/public";
 import { isPlaceholder } from "@/sites/schema";
 import { ApplyForm } from "./ApplyForm";
 import type { View } from "./context";
-import { Draft } from "./Draft";
+import { Copy, Draft } from "./Draft";
 import { jobPosting } from "./job-posting";
 import { parseDoc, type DocBlock } from "./legal-doc";
 import { Linked } from "./Linked";
@@ -30,6 +30,17 @@ function Page({ eyebrow, title, children }: { eyebrow: string; title: string; ch
   );
 }
 
+/** On a phone the form is a long scroll down and the header's Apply sits in the menu: one tap to it, same label. */
+function ApplyJump({ view }: { view: View }) {
+  return (
+    <p className="apply-jump-row">
+      <a className="button apply-jump glass-lite glass-ctl glass-primary" href="#apply">
+        {view.t.apply}
+      </a>
+    </p>
+  );
+}
+
 function Apply({ view, renderedAt }: { view: View; renderedAt: number }) {
   return (
     <section id="apply" className="apply">
@@ -43,13 +54,18 @@ export function Careers({ view, renderedAt }: { view: View; renderedAt: number }
   const { site, locale, t, href } = view;
   return (
     <Page eyebrow={t.careers.eyebrow} title={t.careers.title.replace("{employer}", site.employer)}>
-      <p>{site.careers.intro[locale]}</p>
+      <p>
+        <Copy text={site.careers.intro[locale]} />
+      </p>
       <Draft on={site.careers.intro.draft} label={t.draft} />
+      <ApplyJump view={view} />
 
       <h2>{t.careers.positions}</h2>
-      {site.vacancies.length === 0 && <p>{t.careers.none}</p>}
-      <ul className="cards cards--positions">
-        {site.vacancies.map((vacancy) => (
+      {site.vacancies.length === 0 ? (
+        <p>{t.careers.none}</p>
+      ) : (
+        <ul className="cards cards--positions">
+          {site.vacancies.map((vacancy) => (
           <li key={vacancy.slug}>
             <a className="card position glass-lite on-light accent-tint" href={href(`/jobs/${vacancy.slug}`)}>
               <span className="card-title">{vacancy.title[locale]}</span>
@@ -62,15 +78,20 @@ export function Careers({ view, renderedAt }: { view: View; renderedAt: number }
               </span>
             </a>
           </li>
-        ))}
-      </ul>
+          ))}
+        </ul>
+      )}
 
       <h2>{t.careers.offer}</h2>
       <ul className="cards cards--pairs">
         {site.careers.proposition.map((item, i) => (
           <li className="card glass-lite on-light accent-tint" key={i}>
-            <h3 className="card-title">{item.title[locale]}</h3>
-            <p className="card-body">{item.body[locale]}</p>
+            <h3 className="card-title">
+              <Copy text={item.title[locale]} />
+            </h3>
+            <p className="card-body">
+              <Copy text={item.body[locale]} />
+            </p>
             <Draft on={item.draft} label={t.draft} />
           </li>
         ))}
@@ -80,7 +101,10 @@ export function Careers({ view, renderedAt }: { view: View; renderedAt: number }
       <ul>
         {site.careers.requirements.map((item, i) => (
           <li key={i}>
-            <strong>{item.title[locale]}:</strong> {item.body[locale]} <Draft on={item.draft} label={t.draft} />
+            <strong>
+              <Copy text={item.title[locale]} />:
+            </strong>{" "}
+            <Copy text={item.body[locale]} /> <Draft on={item.draft} label={t.draft} />
           </li>
         ))}
       </ul>
@@ -89,11 +113,16 @@ export function Careers({ view, renderedAt }: { view: View; renderedAt: number }
       <ol>
         {site.careers.steps.map((step, i) => (
           <li key={i}>
-            <strong>{step.title[locale]}:</strong> {step.body[locale]} <Draft on={step.draft} label={t.draft} />
+            <strong>
+              <Copy text={step.title[locale]} />:
+            </strong>{" "}
+            <Copy text={step.body[locale]} /> <Draft on={step.draft} label={t.draft} />
           </li>
         ))}
       </ol>
-      <p>{site.careers.response[locale]}</p>
+      <p>
+        <Copy text={site.careers.response[locale]} />
+      </p>
       <Draft on={site.careers.response.draft} label={t.draft} />
       <LegalLine view={view} line={site.legalCopy["JOB-EEO-01"]} />
 
@@ -145,6 +174,7 @@ export function Job({
         ))}
       </dl>
       <Draft on={vacancy.payDraft} label={`${t.job.pay}: ${t.draft}`} />
+      <ApplyJump view={view} />
 
       <h2>{t.job.description}</h2>
       <p>{locale === "es" ? vacancy.descriptionEs : vacancy.descriptionEn}</p>
@@ -167,7 +197,9 @@ export function Contact({ view }: { view: View }) {
   const contact = site.contact;
   return (
     <Page eyebrow={t.contact.eyebrow} title={t.contact.title}>
-      <p>{site.careers.response[locale]}</p>
+      <p>
+        <Copy text={site.careers.response[locale]} />
+      </p>
       <Draft on={site.careers.response.draft} label={t.draft} />
       {contact ? (
         <dl className="facts glass-lite on-light accent-tint">
@@ -216,15 +248,29 @@ export function Legal({ view, kind }: { view: View; kind: "privacy" | "sms" }) {
   const doc = parseDoc(notice[locale]);
   const name = kind === "privacy" ? t.legal.privacyTitle : t.legal.smsTitle;
   const linked = (text: string) => <Linked text={text} links={notice.links} locale={locale} href={href} />;
+  // Anchors from Legal's own numbering ("3. Contact" is #s-3), so a section can be linked to: an empty marker
+  // before the heading, so Legal's heading markup stays exactly as it was. No visible change.
+  const anchor = (text: string) => {
+    const n = /^(\d+)\. /.exec(text)?.[1];
+    return n ? <span className="doc-anchor" id={`s-${n}`} /> : null;
+  };
   const block = (b: DocBlock, i: number) => {
     switch (b.kind) {
       case "heading":
-        return <h2 key={i}>{b.text}</h2>;
+        return (
+          <Fragment key={i}>
+            {anchor(b.text)}
+            <h2>{b.text}</h2>
+          </Fragment>
+        );
       case "lead":
         return (
-          <p key={i}>
-            <strong>{b.lead}</strong> {linked(b.rest)}
-          </p>
+          <Fragment key={i}>
+            {anchor(b.lead)}
+            <p>
+              <strong>{b.lead}</strong> {linked(b.rest)}
+            </p>
+          </Fragment>
         );
       case "list":
         return (
@@ -257,6 +303,12 @@ export function Legal({ view, kind }: { view: View; kind: "privacy" | "sms" }) {
           )}
         </article>
         <Draft on={notice.draft} label={t.draft} />
+        {/* A way out at the end of a long notice, with the 404 page's existing words. */}
+        <p className="back doc-back">
+          <a href={href("/")}>
+            <span aria-hidden="true">←</span> {t.notFound.link}
+          </a>
+        </p>
       </div>
     </section>
   );

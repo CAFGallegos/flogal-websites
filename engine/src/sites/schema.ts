@@ -47,6 +47,25 @@ export const APPLY_FIELDS = [
 ] as const;
 export type ApplyFieldId = (typeof APPLY_FIELDS)[number];
 
+/** The home page's sections under the hero, in the order a site lists them. */
+export const HOME_SECTIONS = ["proof", "offer", "steps"] as const;
+export type HomeSection = (typeof HOME_SECTIONS)[number];
+
+/**
+ * Presentation only: how the same template looks for one company. Every key is optional and its default is the
+ * render from before the keys existed, so a config without `layout` looks exactly as it did. Never identity,
+ * legal, intake or contact: those stay in their own sections and gates.
+ */
+export interface Layout {
+  /** Which home sections show, in this order. Default: proof, offer, steps. */
+  homeSections?: HomeSection[];
+  /** Hero words on the left (default) or centered. */
+  hero?: "left" | "center";
+  /** Card and section spacing. Default comfortable. */
+  density?: "comfortable" | "compact";
+}
+export const LAYOUT_DEFAULTS: Required<Layout> = { homeSections: [...HOME_SECTIONS], hero: "left", density: "comfortable" };
+
 export interface HeroPhoto {
   src: string;
   sources: { src: string; width: number }[];
@@ -122,6 +141,8 @@ export interface SiteConfig {
   intake: { enabled: boolean; endpoint: string; siteToken: null };
   seo: { canonicalHost: string; title: Text; description: Text };
   i18n: { default: "en"; es: boolean };
+  /** Optional presentation keys (see Layout). */
+  layout?: Layout;
   /** Legal's sign-off per block of copy, keyed by block id (see approval.ts). Only `npm run stamp` makes these. */
   approvals: Record<string, Stamp>;
 }
@@ -169,14 +190,26 @@ const list = (item: Check, length?: number): Check => (v, p, e) => {
   if (length !== undefined && v.length !== length) e.push(`${p}: the template needs exactly ${length} entries`);
   v.forEach((entry, i) => item(entry, `${p}[${i}]`, e));
 };
+/** A key that may be left out (presentation keys only). */
+const OPTIONAL = new WeakSet<Check>();
+const optional = (check: Check): Check => {
+  const wrapped: Check = (v, p, e) => check(v, p, e);
+  OPTIONAL.add(wrapped);
+  return wrapped;
+};
 const record = (shape: Record<string, Check>): Check => (v, p, e) => {
   if (!isRecord(v)) return void e.push(`${p || "config"}: expected an object`);
   const at = (key: string) => (p ? `${p}.${key}` : key);
   for (const key of Object.keys(v)) if (!Object.hasOwn(shape, key)) e.push(`${at(key)}: unknown key`);
   for (const [key, check] of Object.entries(shape)) {
-    if (!Object.hasOwn(v, key)) e.push(`${at(key)}: missing`);
-    else check(v[key], at(key), e);
+    if (!Object.hasOwn(v, key)) {
+      if (!OPTIONAL.has(check)) e.push(`${at(key)}: missing`);
+    } else check(v[key], at(key), e);
   }
+};
+const noRepeats = (check: Check): Check => (v, p, e) => {
+  check(v, p, e);
+  if (Array.isArray(v) && new Set(v).size !== v.length) e.push(`${p}: lists a section twice`);
 };
 
 const text = record({ en: str, es: str });
@@ -288,6 +321,13 @@ const siteShape = record({
   intake: record({ enabled: bool, endpoint: httpsUrl, siteToken: nil }),
   seo: record({ canonicalHost: str, title: text, description: text }),
   i18n: record({ default: oneOf("en"), es: bool }),
+  layout: optional(
+    record({
+      homeSections: optional(noRepeats(list(oneOf(...HOME_SECTIONS)))),
+      hero: optional(oneOf("left", "center")),
+      density: optional(oneOf("comfortable", "compact")),
+    }),
+  ),
   approvals: (v, p, e) => {
     if (!isRecord(v)) return void e.push(`${p}: expected an object`);
     for (const [id, stamp] of Object.entries(v)) {

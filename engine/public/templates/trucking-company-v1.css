@@ -49,6 +49,9 @@ body{min-height:100vh;display:flex;flex-direction:column;}
   -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 62%,rgba(0,0,0,.5) 82%,rgba(0,0,0,.2) 100%);
   mask-image:linear-gradient(180deg,#000 0%,#000 62%,rgba(0,0,0,.5) 82%,rgba(0,0,0,.2) 100%);}
 .hero-copy-zone{position:relative;}
+/* No photo: the growth band's static accent layer, so the empty side reads as ground, not a missing image. */
+.hero--flat::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(820px 460px at 84% 8%,var(--accent-soft),transparent 70%);}
+@media (min-width:861px){.hero--flat .hero-inner{padding-top:96px;}}
 .hero--photo .hero-copy-zone{min-height:700px;}
 .hero-veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,10,18,.10) 0%,transparent 8%,transparent 70%,rgba(5,10,18,.32) 100%);}
 .hero-inner{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:112px 40px 56px;}
@@ -108,6 +111,10 @@ body{min-height:100vh;display:flex;flex-direction:column;}
 .growth .h2{color:#FFFFFF;max-width:640px;}
 .growth-grid{margin:48px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;}
 .growth-card{padding:28px;}
+/* The steps are a sequence, so they carry their number (the <ol> already says so to screen readers). */
+.growth-grid{counter-reset:step;}
+.growth-card{counter-increment:step;}
+.growth-card::before{content:counter(step);content:counter(step) / "";display:block;margin:0 0 14px;font-weight:700;font-size:14px;line-height:1;color:var(--accent-ink-dark);font-variant-numeric:tabular-nums;}
 .growth-card-title{font-weight:700;font-size:18px;color:#FFFFFF;margin:0 0 10px;}
 .growth-card-body{font-size:14px;line-height:1.6;color:rgba(255,255,255,.65);margin:0;}
 .growth-cta{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:40px;padding:12px 24px;font-size:14px;font-weight:700;color:#FFFFFF;}
@@ -118,7 +125,7 @@ body{min-height:100vh;display:flex;flex-direction:column;}
 .page .eyebrow{display:inline-flex;align-items:center;gap:10px;margin-bottom:16px;color:var(--accent-ink-light);}
 .page .eyebrow::before{content:'';width:24px;height:1px;background:currentColor;}
 .page h1{font-weight:900;font-size:44px;letter-spacing:-.02em;line-height:1.1;color:var(--navy);margin:0 0 16px;text-wrap:balance;}
-.page h2{font-weight:700;font-size:24px;letter-spacing:-.01em;line-height:1.25;color:var(--navy);margin:48px 0 16px;}
+.page h2{font-weight:700;font-size:24px;letter-spacing:-.01em;line-height:1.25;color:var(--navy);margin:48px 0 16px;text-wrap:balance;}
 .page-inner p,.page-inner li{font-size:16px;line-height:1.75;color:var(--fg-muted);}
 .page-inner p{margin:0 0 20px;}
 .page-inner ul,.page-inner ol{margin:0 0 20px;padding-left:22px;}
@@ -130,6 +137,8 @@ body{min-height:100vh;display:flex;flex-direction:column;}
 .legal-doc h1{font-size:36px;overflow-wrap:anywhere;}
 .page-inner .legal-meta{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--navy);}
 .legal-doc h2{font-size:20px;margin:36px 0 12px;}
+/* Section anchors (#s-3) land below the sticky 64px bar. */
+.doc-anchor{display:block;scroll-margin-top:88px;}
 .page-inner .legal-doc a{color:var(--accent-ink-light);text-decoration:underline;text-underline-offset:3px;}
 /* JOB-EEO-01 on the careers and position pages. */
 .page-inner .legal-line{margin:24px 0 0;font-size:14px;}
@@ -153,6 +162,8 @@ a.position:hover .card-link{text-decoration:underline;text-underline-offset:4px;
 
 .button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 24px;font-size:14px;font-weight:700;}
 .page-inner p a.button{color:#FFFFFF;text-decoration:none;}
+/* The jump to the form under the intro (careers) or the facts (position). */
+.page-inner .apply-jump-row{margin:4px 0 0;}
 
 /* ---- Apply form (standard section 4: 44px fields, 16px on phones) ---- */
 .apply{scroll-margin-top:88px;}
@@ -179,7 +190,8 @@ a.position:hover .card-link{text-decoration:underline;text-underline-offset:4px;
 .field input[type="date"]:focus-within:not(:focus){outline:2px solid #0A72CF;outline-offset:2px;box-shadow:0 0 0 2px #FFFFFF;}
 /* Legal's lines in the form (JOB-ENG-01 above the fields, JOB-FRM-01 under them). */
 .page-inner .apply-note{margin:0;font-size:14px;line-height:1.6;}
-.page-inner .apply-fallback{margin:0;padding-top:16px;border-top:1px solid var(--hairline);font-weight:700;color:var(--navy);}
+/* Where the send button will be: a calm, flat note (the standard's disabled tone), not a bold warning. */
+.page-inner .apply-fallback{margin:4px 0 0;padding:14px 16px;border-radius:10px;background:rgba(11,29,45,.06);font-size:15px;line-height:1.5;font-weight:500;color:var(--navy);}
 /* Honeypot: off screen, out of the tab order, hidden from screen readers. */
 .hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;}
 
@@ -265,3 +277,49 @@ a.position:hover .card-link{text-decoration:underline;text-underline-offset:4px;
 }
 /* Preview draft only (ENGINE_SHOW_UNAPPROVED): marks copy nobody has signed off. Own ground, so it reads on any surface. */
 .draft-band{display:block;width:fit-content;margin:8px 0 16px;padding:3px 10px;border-radius:10px;border:1px solid #B7791F;background:#FFF4D6;color:#4A3000;font-weight:600;font-size:12px;line-height:1.4;letter-spacing:.02em;}
+/* ---- Per-site presentation keys (config `layout`; absent = the rules above) ---- */
+/* layout.hero "center": the words and the one action centred over the tiles. */
+.hero--center .hero-copy{margin:0 auto;text-align:center;}
+.hero--center .hero-sub{margin-left:auto;margin-right:auto;}
+.hero--center .hero-actions{justify-content:center;}
+.hero--center .hero-copy .draft-band{margin-left:auto;margin-right:auto;}
+.hero--center.hero--flat::before{background:radial-gradient(900px 480px at 50% 0%,var(--accent-soft),transparent 70%);}
+/* layout.homeSections without the strip first: the strip is its own night band. */
+.proof-band--alone{background:var(--night);padding:32px 0;}
+/* layout.density "compact": tighter sections and cards, same type. */
+.density-compact .svc-section{padding-top:calc(var(--sec-y) * .7);padding-bottom:calc(var(--sec-y) * .7);}
+.density-compact .growth{padding-top:calc(var(--sec-y-lg) * .7);padding-bottom:calc(var(--sec-y-lg) * .7);}
+.density-compact .svc-head{margin-bottom:32px;}
+.density-compact .svc-grid,.density-compact .growth-grid{gap:16px;}
+.density-compact .svc-card,.density-compact .growth-card{padding:22px;}
+.density-compact .page{padding-top:72px;padding-bottom:88px;}
+.density-compact .card{padding:16px 18px;}
+@media (max-width:860px){
+  .density-compact .svc-section,.density-compact .growth{padding-top:40px;padding-bottom:40px;}
+  .density-compact .page{padding-top:44px;padding-bottom:56px;}
+  .proof-band--alone{padding:24px 0;}
+}
+
+/* A block of the template's copy that is only a gap ([LEGAL PENDING]) reads as a quiet placeholder: smaller, regular
+   weight, muted, never bigger than where it sits. Same text. Muted tones hold 4.5:1 on their grounds. */
+.gap{font-size:min(1em,max(14px,.55em));font-weight:400;letter-spacing:.02em;color:var(--fg-muted);}
+.hero .gap,.growth .gap,.proof-band .gap{color:rgba(255,255,255,.62);}
+/* The way home at the end of a notice. */
+.page-inner .doc-back{margin:40px 0 0;font-size:15px;font-weight:700;}
+.page-inner .doc-back a{color:var(--accent-ink-light);}
+.page-inner .doc-back a:hover{text-decoration:underline;text-underline-offset:4px;}
+
+/* Inside a card the card's own padding closes it: equal edges top and bottom. */
+.card .draft-band,.svc-card .draft-band,.growth-card .draft-band,.proof-card .draft-band{margin-bottom:0;}
+
+/* Printing a notice: the words only, black on white, no header, menu, footer or jump button. */
+@media print{
+  html body{display:block;min-height:0;background:#FFFFFF none;color:#000000;}
+  .skip,.nav,.mobile-nav,.footer,.apply-jump-row,.doc-back{display:none !important;}
+  .page{padding:0;}
+  .page-inner{max-width:none;}
+  .page h1,.page h2,.page-inner strong,.page-inner .legal-meta{color:#000000;break-after:avoid;}
+  .page-inner p,.page-inner li{color:#000000;font-size:11pt;line-height:1.5;}
+  .page-inner p a,.page-inner .legal-doc a{color:#000000;}
+  .page .eyebrow{color:#000000;}
+}

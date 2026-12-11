@@ -129,6 +129,25 @@ export function fixtureSite(): SiteConfig {
   };
 }
 
+/**
+ * A second fictional company on the same template (SITE-ENGINE-1e): its own name, key, id and accent, and every
+ * presentation key set away from its default. Never a real employer; the flag is off.
+ */
+export function reuseSite(): SiteConfig {
+  const json = JSON.stringify(fixtureSite())
+    .replaceAll("Quarry Lane Test Haulers LLC", "Cedar Flats Test Freight LLC")
+    .replaceAll("Quarry Lane", "Cedar Flats")
+    .replaceAll("quarrylane", "cedarflats")
+    .replaceAll("[QL ", "[CF ")
+    .replaceAll("QL-1", "CF-1");
+  const site = JSON.parse(json) as SiteConfig;
+  site.siteKey = "zzreuse";
+  site.companyId = "66666666-7777-4888-9999-000000000000";
+  site.brand = { logoPath: null, accent: "#068A44", displayName: "Cedar Flats" };
+  site.layout = { homeSections: ["steps", "offer"], hero: "center", density: "compact" };
+  return site;
+}
+
 /** Signs off every block as it stands now, as `npm run stamp` would after Legal signs. */
 export function approveAll(site: SiteConfig): SiteConfig {
   site.approvals = {};
