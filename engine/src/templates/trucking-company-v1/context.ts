@@ -9,16 +9,19 @@ export interface View {
   locale: Locale;
   t: Dictionary;
   attribution: Attribution;
+  /** This page's own address, language prefix included. */
+  path: string;
   /** Internal link: language prefix plus anything we are carrying. */
   href: (path: string) => string;
 }
 
-export function makeView(site: PublicSite, locale: Locale, attribution: Attribution): View {
+export function makeView(site: PublicSite, locale: Locale, attribution: Attribution, path: string): View {
   return {
     site,
     locale,
     t: dictionary[locale],
     attribution,
+    path,
     href: (path) => withAttribution(localePath(path, locale), attribution),
   };
 }

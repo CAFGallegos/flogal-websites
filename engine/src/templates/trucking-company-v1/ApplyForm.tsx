@@ -2,15 +2,25 @@
 // no action and no script, so typed values never leave the browser. method="post"
 // keeps them out of the address bar even if a browser submitted it.
 // The apply route, receipt and retry behaviour arrive with Part 2.
+//
+// Consent capture (Legal, JOB-SMS-01 rules 1 and 2): the box starts empty and the form is complete without
+// it. The form carries the page address, the language and the id and version of the consent wording shown.
+// It never carries an IP address: the browser cannot know it honestly, so the server records it in Part 2.
 import type { ReactNode } from "react";
 import { ATTRIBUTION_KEYS } from "@/lib/attribution";
 import type { ApplyFieldId } from "@/sites/schema";
 import type { View } from "./context";
 import { Draft } from "./Draft";
+import { Linked } from "./Linked";
+
+export const CONSENT_WORDING = "JOB-SMS-01";
 
 export function ApplyForm({ view, renderedAt }: { view: View; renderedAt: number }) {
   const { site, locale, t, attribution, href } = view;
   const words = t.form;
+  const consent = site.legalCopy[CONSENT_WORDING];
+  const english = site.legalCopy["JOB-ENG-01"];
+  const firstContact = site.legalCopy["JOB-FRM-01"];
 
   const input = (name: ApplyFieldId, props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <div className="field" key={name}>
@@ -58,14 +68,12 @@ export function ApplyForm({ view, renderedAt }: { view: View; renderedAt: number
     ),
   };
 
-  const consent =
-    site.apply.consentLabel && site.apply.consentWordingVersion && site.apply.consentLabelVersion
-      ? site.apply.consentLabel[locale]
-      : words.consentPending;
-
   return (
     <form className="form glass-lite on-light accent-tint" method="post" aria-labelledby="apply-title">
       {!site.intake.enabled && <p className="apply-closed">{words.closed}</p>}
+      <p className="apply-note">
+        {english[locale]} <Draft on={english.draft} label={t.draft} />
+      </p>
       <div className="apply-grid">
         {site.apply.fields.map((name) => (name === "sms_consent" ? null : fields[name]()))}
       </div>
@@ -73,13 +81,18 @@ export function ApplyForm({ view, renderedAt }: { view: View; renderedAt: number
         <label className="consent">
           <input type="checkbox" name="sms_consent" value="yes" />
           <span>
-            {consent} <Draft on={site.apply.consentLabel?.draft} label={t.draft} />
+            <Linked text={consent[locale]} links={consent.links} locale={locale} href={href} /> <Draft on={consent.draft} label={t.draft} />
           </span>
         </label>
       )}
-      <p className="apply-privacy">
-        {words.privacyLead} <a href={href("/privacy")}>{words.privacy}</a>.
+      <p className="apply-note">
+        {firstContact[locale]} <Draft on={firstContact.draft} label={t.draft} />
       </p>
+      <input type="hidden" name="page_path" value={view.path} />
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="consent_wording_id" value={CONSENT_WORDING} />
+      {/* Empty unless the label on this page is the signed wording. */}
+      <input type="hidden" name="consent_wording_version" value={consent.version} />
 
       <div className="hp" aria-hidden="true">
         <label>

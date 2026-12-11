@@ -48,7 +48,9 @@ describe("the schema is an allowlist", () => {
 
   it("rejects an unknown key at the top, nested and inside an array", () => {
     expect(errorsFor((s) => ((s as unknown as Mutable).extra = 1))).toMatch(/extra/);
-    expect(errorsFor((s) => ((s.legal as unknown as Mutable).usdot = "1"))).toMatch(/legal\.usdot/);
+    expect(errorsFor((s) => ((s.legal as unknown as Mutable).dotNumber = "1"))).toMatch(/legal\.dotNumber/);
+    expect(errorsFor((s) => ((s.legalCopy as unknown as Mutable)["JOB-XYZ-01"] = s.legalCopy["JOB-EEO-01"]))).toMatch(/legalCopy\.JOB-XYZ-01: unknown key/);
+    expect(errorsFor((s) => delete (s.legalCopy as unknown as Mutable)["JOB-PAY-01"])).toMatch(/legalCopy\.JOB-PAY-01: missing/);
     expect(errorsFor((s) => ((s.vacancies[0] as unknown as Mutable).salary = 1))).toMatch(/vacancies\[0\]\.salary/);
   });
 
@@ -100,7 +102,8 @@ describe("rules", () => {
       }),
     ).toMatch(/legal name/);
     expect(errorsFor((s) => (s.contact.email = "jobs@quarrylane.example.test"))).toMatch(/contact\.email/);
-    expect(errorsFor((s) => (s.legal.privacyUrl = "https://quarrylane.example.test/privacy"))).toMatch(/privacyUrl/);
+    // (Was legal.privacyUrl, removed in SITE-ENGINE-1c.) A token placeholder always shows, so it may not name the company.
+    expect(errorsFor((s) => (s.legal.tokens["[QL PHONE]"]!.placeholder = "[QUARRY LANE PHONE]"))).toMatch(/placeholder: contains the trade name/);
     // Ordinary words are not the name.
     expect(errorsFor((s) => (s.home.lede = { en: "A quarry job, home on your lane", es: "x" }))).toBe("");
   });
@@ -116,10 +119,12 @@ describe("rules", () => {
     expect(
       errorsFor((s) => {
         s.contact.email = "jobs@quarrylane.example.test";
-        s.legal.privacyUrl = "https://quarrylane.example.test/privacy";
-        s.legal.smsTermsUrl = "https://quarrylane.example.test/sms-terms";
+        s.legal.tokens["[QL HIRING EMAIL]"]!.value = "jobs@quarrylane.example.test";
       }, clearedSite),
     ).toBe("");
+    // A token value is held back by the identity gate, so it may name the company's own domain before the flag
+    // (go file C2: the hiring mailbox is in the config now); legal.test checks it never shows while the flag is off.
+    expect(errorsFor((s) => (s.legal.tokens["[QL HIRING EMAIL]"]!.value = "jobs@quarrylane.example.test"))).toBe("");
     expect(errorsFor((s) => (s.home.lede = { en: "Drive for Quarry Lane", es: "x" }), clearedSite)).toMatch(/trade name/);
   });
 
@@ -244,7 +249,10 @@ describe("rules", () => {
 
   it("rejects values that could break out of CSS, a link or a path", () => {
     expect(errorsFor((s) => (s.brand.accent = "red;}body{display:none"))).toMatch(/accent/);
-    expect(errorsFor((s) => (s.legal.privacyUrl = "javascript:alert(1)"))).toMatch(/privacyUrl/);
+    // (Was legal.privacyUrl.) Link targets are page ids now, and token values have a format each.
+    expect(errorsFor((s) => ((s.legalCopy["JOB-SMS-01"].links[0] as unknown as Mutable).to = "javascript:alert(1)"))).toMatch(/links\[0\]\.to/);
+    expect(errorsFor((s) => (s.legal.tokens["[QL HIRING EMAIL]"]!.value = "javascript:alert(1)"))).toMatch(/HIRING EMAIL\]\.value/);
+    expect(errorsFor((s) => (s.legal.tokens["[QL MAILING ADDRESS]"]!.value = "<script>"))).toMatch(/MAILING ADDRESS\]\.value/);
     expect(errorsFor((s) => (s.vacancies[0]!.slug = "../x"))).toMatch(/slug/);
     expect(errorsFor((s) => (s.contact.email = "a@b.test?bcc=c@d.test"))).toMatch(/email/);
     expect(

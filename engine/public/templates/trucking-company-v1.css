@@ -126,6 +126,15 @@ body{min-height:100vh;display:flex;flex-direction:column;}
 .page-inner strong{color:var(--navy);}
 .page-inner p a,.cd-val a{color:var(--accent-ink-light);text-decoration:underline;text-underline-offset:3px;}
 .back a{display:inline-flex;align-items:center;gap:6px;min-height:44px;}
+/* Legal's notices: the title and section headings are Legal's own, so they are shown as written. */
+.legal-doc h1{font-size:36px;overflow-wrap:anywhere;}
+.page-inner .legal-meta{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--navy);}
+.legal-doc h2{font-size:20px;margin:36px 0 12px;}
+.page-inner .legal-doc a{color:var(--accent-ink-light);text-decoration:underline;text-underline-offset:3px;}
+/* JOB-EEO-01 on the careers and position pages. */
+.page-inner .legal-line{margin:24px 0 0;font-size:14px;}
+/* Legal's footer lines (JOB-AFF-01, JOB-ENG-01 on Spanish pages) need more room than a tagline. */
+.footer-brand .footer-tagline{max-width:44ch;}
 
 .page-inner ul.cards{list-style:none;padding:0;display:grid;gap:16px;}
 .page-inner ul.cards>li{margin:0;}
@@ -159,12 +168,14 @@ a.position:hover .card-link{text-decoration:underline;text-underline-offset:4px;
 .choice-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
 .field .choice-row label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:#FFFFFF;border:1px solid var(--hairline);border-radius:6px;font-size:15px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--navy);cursor:pointer;}
 .choice-row input{width:18px;height:18px;margin:0;}
-.consent{display:flex;gap:12px;align-items:center;min-height:44px;font-size:14px;line-height:1.5;color:var(--navy);cursor:pointer;}
-.consent input{flex:none;width:20px;height:20px;margin:0;}
+/* Legal's consent label (JOB-SMS-01) runs to several lines: the box sits on the first line. */
+.consent{display:flex;gap:12px;align-items:flex-start;min-height:44px;font-size:14px;line-height:1.5;color:var(--navy);cursor:pointer;}
+.consent input{flex:none;width:20px;height:20px;margin:1px 0 0;}
+.consent a{color:var(--accent-ink-light);text-decoration:underline;text-underline-offset:3px;}
 /* On the calendar button inside a date field the field stops matching :focus. */
 .field input[type="date"]:focus-within:not(:focus){outline:2px solid #0A72CF;outline-offset:2px;box-shadow:0 0 0 2px #FFFFFF;}
-.page-inner .apply-privacy{margin:0;font-size:14px;}
-.page-inner .apply-privacy a{display:inline-block;padding:10px 0;}
+/* Legal's lines in the form (JOB-ENG-01 above the fields, JOB-FRM-01 under them). */
+.page-inner .apply-note{margin:0;font-size:14px;line-height:1.6;}
 .page-inner .apply-fallback{margin:0;padding-top:16px;border-top:1px solid var(--hairline);font-weight:700;color:var(--navy);}
 /* Honeypot: off screen, out of the tab order, hidden from screen readers. */
 .hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;}

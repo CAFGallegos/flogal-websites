@@ -13,6 +13,14 @@ export interface Stamp {
   at: string;
 }
 
+/**
+ * Legal's blocks the template shows, by Legal's own id. Each is one block of copy, stored word for word
+ * (EN and ES) with its version, and stamped by Legal. Its id is also its key in `approvals`.
+ */
+export const LEGAL_BLOCKS = ["JOB-SMS-01", "JOB-AFF-01", "JOB-EEO-01", "JOB-ENG-01", "JOB-FRM-01", "JOB-PRV-01", "JOB-SMS-T1"] as const;
+/** Legal's forms: kept word for word with their tokens, never shown and never stamped as they stand. */
+export const LEGAL_FORMS = ["JOB-PAY-01"] as const;
+
 /** One block of copy: its id (the key in `approvals`) and every config string it covers. */
 export interface Unit {
   /** The site it belongs to: a stamp made for one site approves nothing on another. */
@@ -57,7 +65,11 @@ export function units(site: SiteConfig): Unit[] {
   add("careers.response", pair("careers.response", site.careers.response));
 
   add("contact.hours", pair("contact.hours", site.contact.hours));
-  if (site.legal.affiliationLine) add("legal.affiliationLine", pair("legal.affiliationLine", site.legal.affiliationLine));
+  // The version is part of what Legal signed. Link targets are configuration, not copy (the phrases are in the text).
+  for (const id of LEGAL_BLOCKS) {
+    const legal = site.legalCopy[id];
+    add(id, [[`legalCopy.${id}.version`, legal.version], ...pair(`legalCopy.${id}`, legal)]);
+  }
   add("seo.title", pair("seo.title", site.seo.title));
   add("seo.description", pair("seo.description", site.seo.description));
 
@@ -70,7 +82,6 @@ export function units(site: SiteConfig): Unit[] {
       ...pair(`forms.apply.howHeard[${i}].label`, o.label),
     ]),
   );
-  if (site.forms.apply.consentLabel) add("forms.apply.consentLabel", pair("forms.apply.consentLabel", site.forms.apply.consentLabel));
 
   site.vacancies.forEach((v, i) => {
     const at = `vacancies[${i}]`;

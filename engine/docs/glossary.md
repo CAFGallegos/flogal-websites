@@ -2,8 +2,16 @@
 
 Reference copy for engine site copy (taken from the apps platform glossary, 2026-12-08).
 
-Spanish is **tú**, never mixed with usted. Short, present tense, one job per line. US Mexican-Spanish trucking usage.
+Short, present tense, one job per line. US Mexican-Spanish trucking usage.
 A term that a page needs and that is not listed here is reported for review, never guessed silently.
+
+## Register
+
+This site speaks **usted**, never mixed with tú (ruling C4, SITE-ENGINE-1c, 2026-12-10): a company
+site addresses applicants it has not met. The apps speak **tú** (their own glossary,
+`docs/i18n/glossary.md` in flogal-apps); that does not change here. Legal's blocks are written in
+usted and are never edited. `tests/unit/legal.test.tsx` fails the build if a tú form it lists
+appears in the dictionary or a site's Spanish copy.
 
 | English | Spanish | Notes |
 |---|---|---|

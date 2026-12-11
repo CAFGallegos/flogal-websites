@@ -1,11 +1,38 @@
 // The site config and its runtime validator. The schema is the allowlist: an
 // unknown key at any depth is an error, and `prebuild` fails on any error.
-import { approvalOf, type Stamp } from "./approval";
-import { isCleared } from "./employer";
+import { approvalOf, LEGAL_BLOCKS, LEGAL_FORMS, type Stamp } from "./approval";
+import { COMPANY_SUFFIX, isCleared, maskName } from "./employer";
+import { hasToken, tokensIn } from "./tokens";
 
 export type { Stamp };
 export type Locale = "en" | "es";
 export type Text = Record<Locale, string>;
+
+export type LegalBlockId = (typeof LEGAL_BLOCKS)[number];
+export type LegalFormId = (typeof LEGAL_FORMS)[number];
+/** The site's own pages a phrase in Legal's text may link to. */
+export const LEGAL_PAGES = ["privacy", "sms-terms"] as const;
+export type LegalPage = (typeof LEGAL_PAGES)[number];
+/** A phrase of Legal's text (it must appear exactly once in that language) and the page it links to. */
+export interface LegalLink {
+  en: string;
+  es: string;
+  to: LegalPage;
+}
+/** One of Legal's blocks, word for word, with Legal's version label. */
+export interface LegalText extends Text {
+  version: string;
+  links: LegalLink[];
+}
+export const TOKEN_KINDS = ["date", "text", "email", "phone"] as const;
+/** A value for one of Legal's tokens. Shown only with the identity flag on; until then, or while empty, the placeholder. */
+export interface TokenValue {
+  kind: (typeof TOKEN_KINDS)[number];
+  /** "" until known. A date is YYYY-MM-DD. */
+  value: string;
+  /** Shown instead of the value. Never names the company. */
+  placeholder: string;
+}
 export interface Block {
   title: Text;
   body: Text;
@@ -57,13 +84,27 @@ export interface SiteConfig {
   brand: { logoPath: string | null; accent: string; displayName: string };
   legal: {
     publicIdentityCleared: boolean;
+    /**
+     * The flag needs all three references (02 Legal, 2026-12-10):
+     * clearedBy: who signed for the employer, "<name>, <title>, <legal name>" (the employer's Manager);
+     * clearedRef: the employer's signed Careers Website Authorization, by file name and date;
+     * legalRef: Legal's answers file that cleared the wording, by file name and date.
+     * The expected values for each site are in engine/README.md ("The identity flag"); src/ names no company.
+     */
     clearedBy: string | null;
     clearedRef: string | null;
+    legalRef: string | null;
     legalName: string;
-    privacyUrl: string;
-    smsTermsUrl: string;
-    affiliationLine: Text | null;
+    /** Digits only, or "". Shown in the footer only with the flag on and showUsdot on. */
+    usdot: string;
+    showUsdot: boolean;
+    /** Values for the tokens in Legal's blocks, keyed by the token exactly as Legal writes it. */
+    tokens: Record<string, TokenValue>;
   };
+  /** Legal's blocks, word for word, keyed by Legal's id. */
+  legalCopy: Record<LegalBlockId | LegalFormId, LegalText>;
+  /** Text-message wording for the messaging work (MSG-1). Stored only: no page shows it and nothing stamps it here. */
+  messaging: { "JOB-SMS-02": { version: string; firstText: Text; help: Text; stop: Text } };
   contact: { phone: string; email: string; address: string; hours: Text };
   nav: NavId[];
   home: { eyebrow: Text; title: Text; lede: Text; heroPhoto: HeroPhoto | null; proof: Block[]; offer: Block[] };
@@ -73,9 +114,6 @@ export interface SiteConfig {
     apply: {
       fields: ApplyFieldId[];
       howHeard: { value: string; label: Text }[];
-      consentLabel: Text | null;
-      consentWordingVersion: string | null;
-      consentLabelVersion: string | null;
       formVersion: string;
       fallback: Text;
       nextSteps: Text;
@@ -143,6 +181,31 @@ const record = (shape: Record<string, Check>): Check => (v, p, e) => {
 
 const text = record({ en: str, es: str });
 const block = record({ title: text, body: text });
+/** A string that may be empty. */
+const anyStr: Check = (v, p, e) => {
+  if (typeof v !== "string") e.push(`${p}: expected a string`);
+};
+const legalText = record({
+  version: pattern(/^v\d+$/, "a version such as v1"),
+  en: str,
+  es: str,
+  links: list(record({ en: str, es: str, to: oneOf(...LEGAL_PAGES) })),
+});
+/** Exactly the keys named, each with the same check. */
+const keyed = (keys: readonly string[], check: Check): Check =>
+  record(Object.fromEntries(keys.map((key) => [key, check])));
+const TOKEN_KEY = /^\[[A-Z][A-Z0-9_ ]*\]$/;
+const tokenMap: Check = (v, p, e) => {
+  if (!isRecord(v)) return void e.push(`${p}: expected an object`);
+  for (const [key, entry] of Object.entries(v)) {
+    if (!TOKEN_KEY.test(key)) e.push(`${p}.${key}: a token is written as Legal writes it, such as [EFFECTIVE_DATE]`);
+    record({ kind: oneOf(...TOKEN_KINDS), value: anyStr, placeholder: pattern(/^\[[^[\]{}\n]+\]$/, "a placeholder in square brackets") })(
+      entry,
+      `${p}.${key}`,
+      e,
+    );
+  }
+};
 const httpsUrl = pattern(/^https:\/\/[a-z0-9.-]+(\/[A-Za-z0-9._~\-/]*)?$/, "an https URL with no query");
 const sharedAsset = pattern(/^\/shared\/(logos|photos)\/[a-z0-9][a-z0-9._-]*$/i, "a file under /shared/logos or /shared/photos");
 const isoDate = (v: unknown, p: string, e: string[]) => {
@@ -159,10 +222,15 @@ const siteShape = record({
     publicIdentityCleared: bool,
     clearedBy: nullable(str),
     clearedRef: nullable(str),
+    legalRef: nullable(str),
     legalName: str,
-    privacyUrl: httpsUrl,
-    smsTermsUrl: httpsUrl,
-    affiliationLine: nullable(text),
+    usdot: pattern(/^(\d{1,8})?$/, "digits only, or empty"),
+    showUsdot: bool,
+    tokens: tokenMap,
+  }),
+  legalCopy: keyed([...LEGAL_BLOCKS, ...LEGAL_FORMS], legalText),
+  messaging: record({
+    "JOB-SMS-02": record({ version: pattern(/^v\d+$/, "a version such as v1"), firstText: text, help: text, stop: text }),
   }),
   contact: record({
     phone: pattern(/^(\+?[0-9() .-]{7,20}|\[(PENDING: [^\]]+|LEGAL PENDING)\])$/, "a phone number or a placeholder"),
@@ -212,9 +280,6 @@ const siteShape = record({
     apply: record({
       fields: list(oneOf(...APPLY_FIELDS)),
       howHeard: list(record({ value: pattern(/^[a-z0-9_]+$/, "a lowercase value"), label: text })),
-      consentLabel: nullable(text),
-      consentWordingVersion: nullable(str),
-      consentLabelVersion: nullable(str),
       formVersion: str,
       fallback: text,
       nextSteps: text,
@@ -239,7 +304,20 @@ const siteShape = record({
 // ---- rules -----------------------------------------------------------------
 
 /** Paths that never reach a page, or are gated field by field in public.ts. */
-const NOT_RENDERED = /^(siteKey|companyId|template|brand\.displayName|legal\.(legalName|clearedBy|clearedRef)|intake\.endpoint|seo\.canonicalHost|vacancies\[\d+\]\.payTextVersion|approvals\..*)$/;
+const anyOf = (alternatives: string[]) => new RegExp(`^(?:${alternatives.map((a) => `(?:${a})`).join("|")})$`);
+const NOT_RENDERED = anyOf([
+    String.raw`siteKey|companyId|template|brand\.displayName`,
+    String.raw`legal\.(legalName|clearedBy|clearedRef|legalRef|usdot)`,
+    // A token's value shows only with the flag on (public.ts); its placeholder always shows, so it is checked.
+    String.raw`legal\.tokens\..+\.(kind|value)`,
+    String.raw`legalCopy\.[^.]+\.(version|links\[\d+\]\.to)`,
+    // Legal's forms and the text-message wording are stored, never shown.
+    ...LEGAL_FORMS.map((id) => String.raw`legalCopy\.${id}\..*`),
+    String.raw`messaging\..*`,
+    String.raw`intake\.endpoint|seo\.canonicalHost|vacancies\[\d+\]\.payTextVersion|approvals\..*`,
+]);
+/** Legal's text as written: it names the company, so its name checks run on what the identity gate leaves of it. */
+const VERBATIM = new RegExp(`^legalCopy\\.(?:${LEGAL_BLOCKS.join("|")})\\.(?:en|es)$`);
 // Carrier credentials: the federal registry's acronym in any spelling, or its prefixes before a
 // number, with or without dots, spaces, "#" or "No.". A "DOT physical" is not a credential.
 const CREDENTIAL =
@@ -283,8 +361,7 @@ const PAY_WORDING = new RegExp(
 export const payWording = (value: string): boolean => PAY_WORDING.test(value);
 
 /** Once a company is cleared, these may carry its name: its own domain. */
-const OWN_ADDRESS = /^(contact\.email|legal\.(privacyUrl|smsTermsUrl))$/;
-const COMPANY_SUFFIX = new Set(["llc", "inc", "incorporated", "corp", "corporation", "co", "company", "ltd", "limited", "lp", "llp"]);
+const OWN_ADDRESS = /^contact\.email$/;
 
 const words = (value: string): string[] =>
   value
@@ -364,14 +441,20 @@ function rules(site: SiteConfig, errors: string[]) {
     }
     if (!signedOff.has(path) && payWording(value)) errors.push(`${path}: pay wording outside an approved pay line (Legal rules on pay first)`);
     if (site.legal.publicIdentityCleared && OWN_ADDRESS.test(path)) continue;
-    if (value.toLowerCase().includes(site.siteKey)) errors.push(`${path}: contains the site key (use {employer})`);
-    if (mentions(value, site.legal.legalName)) errors.push(`${path}: contains the legal name (use {employer})`);
-    if (mentions(value, site.brand.displayName)) errors.push(`${path}: contains the trade name (use {employer})`);
+    // Legal's own text names the company on purpose. What must hold is that the identity gate leaves no
+    // spelling of it behind: checked on the masked text, flag on or off, so a missed spelling fails here.
+    const named = VERBATIM.test(path) ? maskName(value, site) : value;
+    if (named.toLowerCase().includes(site.siteKey)) errors.push(`${path}: contains the site key (use {employer})`);
+    if (mentions(named, site.legal.legalName)) errors.push(`${path}: contains the legal name (use {employer})`);
+    if (mentions(named, site.brand.displayName)) errors.push(`${path}: contains the trade name (use {employer})`);
   }
 
+  legalRules(site, errors);
+
   if (site.legal.publicIdentityCleared) {
-    if (!site.legal.clearedBy?.trim()) errors.push("legal.clearedBy: required when the identity flag is on");
-    if (!site.legal.clearedRef?.trim()) errors.push("legal.clearedRef: required when the identity flag is on");
+    if (!site.legal.clearedBy?.trim()) errors.push("legal.clearedBy: required when the identity flag is on (who cleared the name)");
+    if (!site.legal.clearedRef?.trim()) errors.push("legal.clearedRef: required when the identity flag is on (the signed authorization)");
+    if (!site.legal.legalRef?.trim()) errors.push("legal.legalRef: required when the identity flag is on (Legal's file that cleared the wording)");
     if (isPlaceholder(site.legal.legalName)) errors.push("legal.legalName: a placeholder cannot be cleared");
     if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(site.seo.canonicalHost)) errors.push("seo.canonicalHost: a real host is required when the flag is on");
     if (isCleared(site) === false) errors.push("legal: the identity gate would still hide the name");
@@ -390,7 +473,50 @@ function rules(site: SiteConfig, errors: string[]) {
     if (!payApproved && !(isPayPlaceholder(v.payText.en) && isPayPlaceholder(v.payText.es))) {
       errors.push(`vacancies[${i}].payText: needs an approved payTextVersion and a matching stamp, or stay a placeholder`);
     }
+    // Legal's pay form (JOB-PAY-01) has gaps for the numbers. A line with a gap left is never signed.
+    if (standing.get(`vacancies.${v.slug}.payText`)?.status === "approved" && (hasToken(v.payText.en) || hasToken(v.payText.es))) {
+      errors.push(`vacancies[${i}].payText: fill every [TOKEN] before the pay line is stamped`);
+    }
   });
+}
+
+const PLAIN_EMAIL = /^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+const TOKEN_VALUE: Record<TokenValue["kind"], [RegExp, string]> = {
+  date: [/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, "a date as YYYY-MM-DD"],
+  email: [PLAIN_EMAIL, "a plain email address"],
+  phone: [/^\+?[0-9() .-]{7,20}$/, "a phone number"],
+  text: [/^[^[\]{}<>\n\r]+$/, "one line with no brackets or braces"],
+};
+
+/** Legal's blocks: their links, their tokens, USDOT. */
+function legalRules(site: SiteConfig, errors: string[]) {
+  for (const id of [...LEGAL_BLOCKS, ...LEGAL_FORMS]) {
+    site.legalCopy[id].links.forEach((link, i) => {
+      for (const l of ["en", "es"] as const) {
+        if (site.legalCopy[id][l].split(link[l]).length !== 2) {
+          errors.push(`legalCopy.${id}.links[${i}].${l}: must appear exactly once in the text it links`);
+        }
+      }
+    });
+  }
+
+  const tokens = site.legal.tokens;
+  for (const [token, entry] of Object.entries(tokens)) {
+    const at = `legal.tokens.${token}`;
+    const [format, what] = TOKEN_VALUE[entry.kind];
+    if (entry.value !== "" && !format.test(entry.value)) errors.push(`${at}.value: expected ${what}`);
+    if (CREDENTIAL.test(entry.value)) errors.push(`${at}.value: looks like a carrier credential number (Legal owns those)`);
+  }
+  // Every gap in a block that is shown needs an entry, and a value before the name goes public.
+  const used = new Set(LEGAL_BLOCKS.flatMap((id) => [...tokensIn(site.legalCopy[id].en), ...tokensIn(site.legalCopy[id].es)]));
+  for (const token of used) {
+    if (!Object.hasOwn(tokens, token)) errors.push(`legal.tokens.${token}: used in Legal's text but has no entry`);
+    else if (site.legal.publicIdentityCleared && tokens[token]!.value === "") {
+      errors.push(`legal.tokens.${token}: needs a value before the identity flag is on`);
+    }
+  }
+
+  if (site.legal.showUsdot && site.legal.usdot === "") errors.push("legal.showUsdot: there is no legal.usdot to show");
 }
 
 export function validateSite(input: unknown): string[] {

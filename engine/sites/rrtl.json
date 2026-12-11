@@ -11,10 +11,80 @@
     "publicIdentityCleared": false,
     "clearedBy": null,
     "clearedRef": null,
+    "legalRef": null,
     "legalName": "RRTL LLC",
-    "privacyUrl": "https://www.flogalhq.com/privacy",
-    "smsTermsUrl": "https://www.flogalhq.com/sms-terms",
-    "affiliationLine": null
+    "usdot": "",
+    "showUsdot": false,
+    "tokens": {
+      "[EFFECTIVE_DATE]": { "kind": "date", "value": "", "placeholder": "[EFFECTIVE DATE]" },
+      "[RRTL MAILING ADDRESS]": { "kind": "text", "value": "", "placeholder": "[MAILING ADDRESS]" },
+      "[RRTL PHONE]": { "kind": "phone", "value": "", "placeholder": "[PHONE]" },
+      "[RRTL HIRING EMAIL]": { "kind": "email", "value": "jobs@rrtltrucking.com", "placeholder": "[HIRING EMAIL]" },
+      "[SENDING NUMBER]": { "kind": "phone", "value": "", "placeholder": "[SENDING NUMBER]" }
+    }
+  },
+  "legalCopy": {
+    "JOB-SMS-01": {
+      "version": "v1",
+      "en": "Text me about my application. I agree that RRTL LLC may send text messages about my application and about driving jobs at RRTL to the mobile number I gave above, including through its technology provider. Consent is not a condition of applying or of being hired. Message frequency varies. Message and data rates may apply. Reply STOP to stop, HELP for help. See the Text Message Terms and the Applicant Privacy Notice.",
+      "es": "Envíenme mensajes de texto sobre mi solicitud. Acepto que RRTL LLC me envíe mensajes de texto sobre mi solicitud y sobre empleos de chofer en RRTL al número de celular que proporcioné arriba, incluso por medio de su proveedor de tecnología. Dar este consentimiento no es requisito para solicitar empleo ni para ser contratado. La frecuencia de los mensajes varía. Pueden aplicar tarifas de mensajes y datos. Responda STOP para dejar de recibirlos o HELP para ayuda. Consulte los Términos de Mensajes de Texto y el Aviso de Privacidad para Solicitantes.",
+      "links": [
+        { "en": "Text Message Terms", "es": "Términos de Mensajes de Texto", "to": "sms-terms" },
+        { "en": "Applicant Privacy Notice", "es": "Aviso de Privacidad para Solicitantes", "to": "privacy" }
+      ]
+    },
+    "JOB-AFF-01": {
+      "version": "v1",
+      "en": "RRTL LLC is the employer and makes all hiring decisions. Website and application technology by Flogal.",
+      "es": "RRTL LLC es el empleador y toma todas las decisiones de contratación. Sitio web y tecnología de solicitud por Flogal.",
+      "links": []
+    },
+    "JOB-EEO-01": {
+      "version": "v1",
+      "en": "RRTL LLC is an equal opportunity employer.",
+      "es": "RRTL LLC ofrece igualdad de oportunidades de empleo.",
+      "links": []
+    },
+    "JOB-ENG-01": {
+      "version": "v1",
+      "en": "Federal rules require commercial drivers to read and speak English well enough to talk with the public, understand road signs, answer officials and fill out reports.",
+      "es": "Las reglas federales exigen que los choferes comerciales lean y hablen inglés lo suficiente para conversar con el público, entender las señales de tránsito, responder a las autoridades y llenar reportes y registros.",
+      "links": []
+    },
+    "JOB-FRM-01": {
+      "version": "v1",
+      "en": "This form is a first contact, not the full driver application. Do not include your Social Security number, date of birth or license number.",
+      "es": "Este formulario es un primer contacto, no la solicitud completa de chofer. No incluya su número de Seguro Social, su fecha de nacimiento ni su número de licencia.",
+      "links": []
+    },
+    "JOB-PRV-01": {
+      "version": "v1",
+      "en": "APPLICANT PRIVACY NOTICE\nRRTL LLC · Version 1.0 · Effective [EFFECTIVE_DATE]\n\n1. Who we are\nRRTL LLC (\"RRTL\", \"we\") is a trucking company in Oklahoma. This notice covers this website and what you send us when you ask about or apply for a driving job.\n\n2. What we collect\n- What you type in the form: your name, mobile number, email if you give it, city, whether you hold a Class A CDL, your years of Class A experience, your dump experience, the date you could start, and how you heard about us.\n- Whether you agreed to get text messages, and when.\n- The calls, texts and emails between you and us.\n- General counts of visits to this website. We do not use advertising trackers.\nWe do not ask for your Social Security number, date of birth, license number, accident history or criminal history on this website. Please do not send them here.\n\n3. Later steps\nIf we move forward with you, federal rules require a full driver application and other checks. Those ask for more information, and you will get separate notices at that time.\n\n4. How we use it\nTo review your interest, contact you, decide whether to move forward, keep the records the law requires, and protect RRTL against claims.\n\n5. Who sees it\n- The people at RRTL who handle hiring.\n- Flogal Holdings LLC, which runs this website and related systems for RRTL as a service provider, and the hosting, email and messaging companies it uses. They handle your information only on RRTL's instructions.\n- Anyone the law requires us to give it to.\nWe do not sell your information. We do not share your mobile number or your consent to texts with anyone for their own marketing.\n\n6. How long we keep it\nIf you are not hired, we delete what you sent about 12 months after our last contact with you or our decision, unless a law or a claim requires us to keep it longer. We keep the record of your text consent and of any STOP request for up to 5 years so we can show we honored it. If you are hired, what you sent becomes part of your employment records.\n\n7. Your choices\nTo stop texts, reply STOP. To ask us to correct or delete what you sent, write to [RRTL HIRING EMAIL] or call [RRTL PHONE].\n\n8. Security\nWe use reasonable safeguards. No system is perfect.\n\n9. Changes\nIf this notice changes, we will post the new version here with a new date.\n\n10. Contact\nRRTL LLC, [RRTL MAILING ADDRESS]. [RRTL HIRING EMAIL]. [RRTL PHONE].\n\nThis notice is also published in Spanish. If the two versions differ, the English version controls.",
+      "es": "AVISO DE PRIVACIDAD PARA SOLICITANTES\nRRTL LLC · Versión 1.0 · Vigente desde [EFFECTIVE_DATE]\n\n1. Quiénes somos\nRRTL LLC (\"RRTL\", \"nosotros\") es una empresa de transporte de carga en Oklahoma. Este aviso cubre este sitio web y lo que usted nos envía cuando pregunta por un empleo de chofer o lo solicita.\n\n2. Qué recopilamos\n- Lo que usted escribe en el formulario: su nombre, su número de celular, su correo si lo proporciona, su ciudad, si tiene licencia CDL Clase A, sus años de experiencia en Clase A, su experiencia en camión de volteo, la fecha en que podría empezar y cómo supo de nosotros.\n- Si usted aceptó recibir mensajes de texto, y cuándo.\n- Las llamadas, mensajes de texto y correos entre usted y nosotros.\n- Conteos generales de visitas a este sitio web. No usamos rastreadores de publicidad.\nEn este sitio web no pedimos su número de Seguro Social, su fecha de nacimiento, su número de licencia, su historial de accidentes ni sus antecedentes penales. Por favor no los envíe aquí.\n\n3. Pasos posteriores\nSi seguimos adelante con usted, las reglas federales exigen una solicitud completa de chofer y otras revisiones. En ellas se pide más información, y usted recibirá avisos separados en ese momento.\n\n4. Para qué lo usamos\nPara revisar su interés, comunicarnos con usted, decidir si seguimos adelante, conservar los registros que la ley exige y proteger a RRTL ante reclamaciones.\n\n5. Quién lo ve\n- Las personas de RRTL que se encargan de la contratación.\n- Flogal Holdings LLC, que opera este sitio web y sistemas relacionados para RRTL como proveedor de servicios, y las empresas de hospedaje, correo y mensajería que utiliza. Manejan su información únicamente conforme a las instrucciones de RRTL.\n- Quien la ley nos obligue a entregársela.\nNo vendemos su información. No compartimos su número de celular ni su consentimiento para recibir mensajes de texto con nadie para su propia publicidad.\n\n6. Cuánto tiempo lo conservamos\nSi usted no es contratado, eliminamos lo que nos envió unos 12 meses después de nuestro último contacto con usted o de nuestra decisión, salvo que una ley o una reclamación nos obligue a conservarlo más tiempo. Conservamos el registro de su consentimiento para mensajes de texto y de cualquier solicitud de STOP hasta por 5 años para poder demostrar que la respetamos. Si usted es contratado, lo que nos envió pasa a formar parte de sus registros de empleo.\n\n7. Sus opciones\nPara dejar de recibir mensajes de texto, responda STOP. Para pedirnos que corrijamos o eliminemos lo que nos envió, escriba a [RRTL HIRING EMAIL] o llame al [RRTL PHONE].\n\n8. Seguridad\nUsamos medidas de protección razonables. Ningún sistema es perfecto.\n\n9. Cambios\nSi este aviso cambia, publicaremos aquí la nueva versión con una nueva fecha.\n\n10. Contacto\nRRTL LLC, [RRTL MAILING ADDRESS]. [RRTL HIRING EMAIL]. [RRTL PHONE].\n\nEste aviso también se publica en inglés. Si las dos versiones difieren, prevalece la versión en inglés.",
+      "links": []
+    },
+    "JOB-SMS-T1": {
+      "version": "v1",
+      "en": "TEXT MESSAGE TERMS\nRRTL LLC hiring texts · Version 1.0 · Effective [EFFECTIVE_DATE]\n\n1. Who sends them. RRTL LLC, from [SENDING NUMBER], using a technology provider.\n2. What they are about. Your application and driving jobs at RRTL: next steps, scheduling, missing items, and open seats. No advertising for anything else.\n3. How you sign up. By ticking the text box on our form, or by texting us first. The box is never ticked for you. Consent is not a condition of applying or of being hired.\n4. How many. It varies with where your application stands.\n5. Cost. Message and data rates may apply.\n6. To stop. Reply STOP at any time. You may also tell us by phone or email. We will confirm once and then send nothing more.\n7. For help. Reply HELP, call [RRTL PHONE] or write to [RRTL HIRING EMAIL].\n8. Your number. We do not sell mobile numbers or text consent, and we do not share them with anyone for their own marketing. The phone and messaging companies that deliver our texts handle them only to deliver messages and keep records.\n9. Carriers. Mobile carriers are not responsible for delayed or undelivered messages.\n10. Privacy. See the Applicant Privacy Notice.\n11. Changes. A new version will be posted here with a new date.",
+      "es": "TÉRMINOS DE MENSAJES DE TEXTO\nMensajes de contratación de RRTL LLC · Versión 1.0 · Vigentes desde [EFFECTIVE_DATE]\n\n1. Quién los envía. RRTL LLC, desde el [SENDING NUMBER], por medio de un proveedor de tecnología.\n2. De qué tratan. De su solicitud y de empleos de chofer en RRTL: pasos siguientes, citas, documentos faltantes y lugares disponibles. No contienen publicidad de otra cosa.\n3. Cómo se inscribe. Marcando la casilla de mensajes de texto en nuestro formulario, o escribiéndonos usted primero. La casilla nunca viene marcada. Dar este consentimiento no es requisito para solicitar empleo ni para ser contratado.\n4. Cuántos. Varía según el estado de su solicitud.\n5. Costo. Pueden aplicar tarifas de mensajes y datos.\n6. Para dejar de recibirlos. Responda STOP en cualquier momento. También puede avisarnos por teléfono o por correo. Le confirmaremos una vez y no enviaremos nada más.\n7. Para ayuda. Responda HELP, llame al [RRTL PHONE] o escriba a [RRTL HIRING EMAIL].\n8. Su número. No vendemos números de celular ni consentimientos para mensajes de texto, y no los compartimos con nadie para su propia publicidad. Las empresas de telefonía y mensajería que entregan nuestros mensajes los manejan únicamente para entregar mensajes y conservar registros.\n9. Operadores. Los operadores de telefonía móvil no son responsables de mensajes demorados o no entregados.\n10. Privacidad. Consulte el Aviso de Privacidad para Solicitantes.\n11. Cambios. Publicaremos aquí la nueva versión con una nueva fecha.",
+      "links": [
+        { "en": "Applicant Privacy Notice", "es": "Aviso de Privacidad para Solicitantes", "to": "privacy" }
+      ]
+    },
+    "JOB-PAY-01": {
+      "version": "v1",
+      "en": "Pay: $[RATE] per load. Over the last [N] months, most full-time RRTL drivers earned between $[LOW] and $[HIGH] a week before taxes. What you earn depends on the loads you haul. Paid [PAY PERIOD] as a W-2 employee.\nThis describes current pay. It is not a contract or a promise of future pay.",
+      "es": "Pago: $[RATE] por carga. En los últimos [N] meses, la mayoría de los choferes de tiempo completo de RRTL ganaron entre $[LOW] y $[HIGH] por semana antes de impuestos. Lo que usted gane depende de las cargas que transporte. Se paga [PAY PERIOD] como empleado W-2.\nEsto describe el pago actual. No es un contrato ni una promesa de pago futuro.",
+      "links": []
+    }
+  },
+  "messaging": {
+    "JOB-SMS-02": {
+      "version": "v1",
+      "firstText": { "en": "RRTL LLC: Thanks for applying, [FIRST NAME]. We will text you here about your application. Reply STOP to stop, HELP for help.", "es": "RRTL LLC: Gracias por su solicitud, [FIRST NAME]. Le escribiremos aquí sobre su solicitud. Responda STOP para dejar de recibir mensajes o HELP para ayuda." },
+      "help": { "en": "RRTL LLC hiring texts. Call [RRTL PHONE] or email [RRTL HIRING EMAIL]. Msg and data rates may apply. Reply STOP to stop.", "es": "Mensajes de contratación de RRTL LLC. Llame al [RRTL PHONE] o escriba a [RRTL HIRING EMAIL]. Pueden aplicar tarifas de mensajes y datos. Responda STOP para dejar de recibirlos." },
+      "stop": { "en": "RRTL LLC: You will get no more texts from us at this number. Reply START to turn them back on.", "es": "RRTL LLC: Ya no recibirá mensajes nuestros en este número. Responda START para volver a activarlos." }
+    }
   },
   "contact": {
     "phone": "[PENDING: John]",
@@ -25,7 +95,7 @@
   "nav": ["home", "careers", "contact"],
   "home": {
     "eyebrow": { "en": "Driver careers", "es": "Empleos para choferes" },
-    "title": { "en": "Drive with {employer}", "es": "Maneja con {employer}" },
+    "title": { "en": "Drive with {employer}", "es": "Maneje con {employer}" },
     "lede": {
       "en": "Who we are, where we run and what we haul: [PENDING: John]",
       "es": "Quiénes somos, por dónde manejamos y qué cargamos: [PENDING: John]"
@@ -63,9 +133,9 @@
       { "title": { "en": "Driving record", "es": "Historial de manejo" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } }
     ],
     "steps": [
-      { "title": { "en": "Apply", "es": "Aplica" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
-      { "title": { "en": "Talk with us", "es": "Habla con nosotros" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
-      { "title": { "en": "Start", "es": "Empieza" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } }
+      { "title": { "en": "Apply", "es": "Aplique" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
+      { "title": { "en": "Talk with us", "es": "Hable con nosotros" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } },
+      { "title": { "en": "Start", "es": "Empiece" }, "body": { "en": "[PENDING: John]", "es": "[PENDING: John]" } }
     ],
     "response": {
       "en": "Who answers and how fast: [PENDING: John]",
@@ -82,7 +152,10 @@
       "scheduleText": { "en": "[PENDING: John]", "es": "[PENDING: John]" },
       "payText": { "en": "[PENDING: John]", "es": "[PENDING: John]" },
       "payTextVersion": null,
-      "requirements": [{ "en": "[PENDING: John]", "es": "[PENDING: John]" }],
+      "requirements": [
+        { "en": "2 years of Class A experience required by our insurer", "es": "2 años de experiencia en Clase A requeridos por nuestra aseguradora" },
+        { "en": "[PENDING: John]", "es": "[PENDING: John]" }
+      ],
       "descriptionEn": "What the job is: [PENDING: John]",
       "descriptionEs": "De qué se trata el trabajo: [PENDING: John]",
       "datePosted": "[PENDING: John]",
@@ -105,13 +178,10 @@
         { "value": "saw_truck", "label": { "en": "Saw a truck", "es": "Vi un camión" } },
         { "value": "other", "label": { "en": "Other", "es": "Otro" } }
       ],
-      "consentLabel": null,
-      "consentWordingVersion": null,
-      "consentLabelVersion": null,
       "formVersion": "apply-draft-1",
       "fallback": {
         "en": "Call or text [PENDING: John] at {phone} or email {email}.",
-        "es": "Llama o manda un texto a [PENDING: John] al {phone} o escribe a {email}."
+        "es": "Llame o mande un texto a [PENDING: John] al {phone} o escriba a {email}."
       },
       "nextSteps": { "en": "[PENDING: John]", "es": "[PENDING: John]" }
     }
@@ -127,5 +197,13 @@
     "description": { "en": "Open driving positions and how to apply.", "es": "Vacantes para choferes y cómo aplicar." }
   },
   "i18n": { "default": "en", "es": true },
-  "approvals": {}
+  "approvals": {
+    "JOB-SMS-01": { "sha256": "0b37a3504fb97ae40766fc75f2b6790c09525c253c111ef7927a44e87ff16dba", "by": "02 Legal", "ref": "LEGAL-2026-12-10-rrtl-driver-jobs-site-answers.md 2026-12-10 sha256 97ff17db70539040d71e2ae4fd64c95f9ad8ce1d0142907e2ef859ae173815bd", "at": "2026-12-10" },
+    "JOB-AFF-01": { "sha256": "f307aaef20087e5c04f649b0e473aeedc1801696ba8ee569a48161e441c262e6", "by": "02 Legal", "ref": "LEGAL-2026-12-10-rrtl-driver-jobs-site-answers.md 2026-12-10 sha256 97ff17db70539040d71e2ae4fd64c95f9ad8ce1d0142907e2ef859ae173815bd", "at": "2026-12-10" },
+    "JOB-EEO-01": { "sha256": "e1093eaf091c2daad7417421935f82c10bb217b9bbac00b933d9c584af9a810a", "by": "02 Legal", "ref": "LEGAL-2026-12-10-rrtl-driver-jobs-site-answers.md 2026-12-10 sha256 97ff17db70539040d71e2ae4fd64c95f9ad8ce1d0142907e2ef859ae173815bd", "at": "2026-12-10" },
+    "JOB-ENG-01": { "sha256": "60da275ba7271f22dbb8d5de7273109c7c52a31be1379dcdabfb40b95dbfac7c", "by": "02 Legal", "ref": "LEGAL-2026-12-10-rrtl-driver-jobs-site-answers.md 2026-12-10 sha256 97ff17db70539040d71e2ae4fd64c95f9ad8ce1d0142907e2ef859ae173815bd", "at": "2026-12-10" },
+    "JOB-FRM-01": { "sha256": "92e6356557f13b93aabb3c611e6fa44d26987fcbfe4aaa15550a9993b8268a83", "by": "02 Legal", "ref": "LEGAL-2026-12-10-rrtl-driver-jobs-site-answers.md 2026-12-10 sha256 97ff17db70539040d71e2ae4fd64c95f9ad8ce1d0142907e2ef859ae173815bd", "at": "2026-12-10" },
+    "JOB-PRV-01": { "sha256": "cb58e1914fc8d138c6f9292b43b431d6d82651978b8ce15893636dd900dcf9ad", "by": "02 Legal", "ref": "LEGAL-2026-12-10-rrtl-driver-jobs-site-answers.md 2026-12-10 sha256 97ff17db70539040d71e2ae4fd64c95f9ad8ce1d0142907e2ef859ae173815bd", "at": "2026-12-10" },
+    "JOB-SMS-T1": { "sha256": "91d17629d4bcd8b7f6afefa320754ec269ec7bc004db94eb35cfe56b94096ac8", "by": "02 Legal", "ref": "LEGAL-2026-12-10-rrtl-driver-jobs-site-answers.md 2026-12-10 sha256 97ff17db70539040d71e2ae4fd64c95f9ad8ce1d0142907e2ef859ae173815bd", "at": "2026-12-10" }
+  }
 }

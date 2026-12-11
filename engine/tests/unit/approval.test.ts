@@ -39,9 +39,6 @@ function fullSite(): SiteConfig {
     caption: { en: "A credit", es: "Un crédito" },
     note: { en: "A note", es: "Una nota" },
   };
-  site.forms.apply.consentLabel = { en: "Consent text", es: "Texto de consentimiento" };
-  site.forms.apply.consentWordingVersion = "w1";
-  site.forms.apply.consentLabelVersion = "l1";
   site.vacancies.push({ ...structuredClone(site.vacancies[0]!), slug: "second-driver" });
   site.vacancies[0]!.requirements.push({ en: "Second", es: "Segundo" });
   return site;
@@ -394,11 +391,15 @@ describe("nothing in a config reaches a page except through a block or the struc
   const STRUCTURAL = [
     /^siteKey$/, /^companyId$/, /^template$/,
     /^brand\.(accent|displayName)$/,
-    /^legal\.(legalName|clearedBy|clearedRef|privacyUrl|smsTermsUrl)$/,
+    /^legal\.(legalName|clearedBy|clearedRef|legalRef|usdot)$/,
+    /^legal\.tokens\.\[[A-Z0-9_ ]+\]\.(kind|value|placeholder)$/, // values gated by the identity flag; placeholders name nothing
+    /^legalCopy\.JOB-[A-Z0-9-]+\.links\[\d+\]\.(en|es|to)$/, // phrases of stamped text, and a page id
+    /^legalCopy\.JOB-PAY-01\.(version|en|es)$/, // Legal's pay form: stored, never shown (a test below)
+    /^messaging\./, // stored for MSG-1, never shown (a test below)
     /^contact\.(phone|email|address)$/, // gated by the identity flag, not by approval
     /^nav\[\d+\]$/,
     /^home\.heroPhoto\.(src|sources\[\d+\]\.src)$/,
-    /^forms\.apply\.(fields\[\d+\]|formVersion|consentWordingVersion|consentLabelVersion)$/,
+    /^forms\.apply\.(fields\[\d+\]|formVersion)$/,
     /^intake\.endpoint$/,
     /^seo\.canonicalHost$/,
     /^i18n\.default$/,
@@ -435,6 +436,7 @@ describe("nothing in a config reaches a page except through a block or the struc
     site.legal.publicIdentityCleared = true;
     site.legal.clearedBy = "Test Counsel";
     site.legal.clearedRef = "TEST-1";
+    site.legal.legalRef = "TEST-LEGAL-1";
     const shown = JSON.stringify(toPublicSite(site)) + everyPage(site);
     expect(shown).not.toMatch(/CLAIM\d+ZZ/);
   });
@@ -445,10 +447,11 @@ describe("nothing in a config reaches a page except through a block or the struc
     site.legal.publicIdentityCleared = true;
     site.legal.clearedBy = "Test Counsel";
     site.legal.clearedRef = "TEST-1";
+    site.legal.legalRef = "TEST-LEGAL-1";
     for (const v of site.vacancies) v.payTextVersion = "pay-1";
     approveAll(site);
     const shown = JSON.stringify(toPublicSite(site));
-    expect(sentinels.filter((s) => shown.includes(s)).length).toBe(sentinels.length);
+    expect(sentinels.filter((s) => !shown.includes(s))).toEqual([]);
   });
 
   it("in draft mode the sentinels appear, each on a block with a band", () => {

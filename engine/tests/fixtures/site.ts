@@ -15,10 +15,64 @@ export function fixtureSite(): SiteConfig {
       publicIdentityCleared: false,
       clearedBy: null,
       clearedRef: null,
+      legalRef: null,
       legalName: "Quarry Lane Test Haulers LLC",
-      privacyUrl: "https://legal.example.test/privacy",
-      smsTermsUrl: "https://legal.example.test/sms-terms",
-      affiliationLine: t("An affiliation line for tests"),
+      usdot: "",
+      showUsdot: false,
+      // Real-looking values on purpose: they must never show while the flag is off.
+      tokens: {
+        "[EFFECTIVE_DATE]": { kind: "date", value: "2026-12-15", placeholder: "[EFFECTIVE DATE]" },
+        "[QL MAILING ADDRESS]": { kind: "text", value: "1 Test Way, Testville TX", placeholder: "[MAILING ADDRESS]" },
+        "[QL PHONE]": { kind: "phone", value: "+1 (555) 010-0177", placeholder: "[PHONE]" },
+        "[QL HIRING EMAIL]": { kind: "email", value: "hiring@quarrylane.example.test", placeholder: "[HIRING EMAIL]" },
+        "[SENDING NUMBER]": { kind: "phone", value: "+1 (555) 010-0188", placeholder: "[SENDING NUMBER]" },
+      },
+    },
+    legalCopy: {
+      "JOB-SMS-01": {
+        version: "v1",
+        en: "Text me. Quarry Lane Test Haulers LLC may text me. See the Test Text Terms and the Test Privacy Notice.",
+        es: "Envíenme mensajes. Quarry Lane Test Haulers LLC puede escribirme. Consulte los Términos de Prueba y el Aviso de Prueba.",
+        links: [
+          { en: "Test Text Terms", es: "Términos de Prueba", to: "sms-terms" },
+          { en: "Test Privacy Notice", es: "Aviso de Prueba", to: "privacy" },
+        ],
+      },
+      "JOB-AFF-01": {
+        version: "v1",
+        en: "Quarry Lane Test Haulers LLC is the employer. Technology by Example Tech.",
+        es: "Quarry Lane Test Haulers LLC es el empleador. Tecnología de Example Tech.",
+        links: [],
+      },
+      "JOB-EEO-01": { version: "v1", en: "Quarry Lane Test Haulers LLC test equal line.", es: "Línea de igualdad de prueba.", links: [] },
+      "JOB-ENG-01": { version: "v1", en: "Test English rule line.", es: "Línea de prueba sobre el inglés.", links: [] },
+      "JOB-FRM-01": { version: "v1", en: "Test first contact line.", es: "Línea de prueba de primer contacto.", links: [] },
+      "JOB-PRV-01": {
+        version: "v1",
+        en: 'TEST PRIVACY NOTICE\nQuarry Lane Test Haulers LLC · Version 1.0 · Effective [EFFECTIVE_DATE]\n\n1. Who we are\nQuarry Lane Test Haulers LLC ("Quarry Lane", "we") tests.\n\n2. What we collect\n- One thing.\n- Another thing.\nNothing else.\n\n3. Contact\nQuarry Lane, [QL MAILING ADDRESS]. [QL HIRING EMAIL]. [QL PHONE].',
+        es: 'AVISO DE PRUEBA\nQuarry Lane Test Haulers LLC · Versión 1.0 · Vigente desde [EFFECTIVE_DATE]\n\n1. Quiénes somos\nQuarry Lane Test Haulers LLC ("Quarry Lane", "nosotros") prueba.\n\n2. Qué recopilamos\n- Una cosa.\n- Otra cosa.\nNada más.\n\n3. Contacto\nQuarry Lane, [QL MAILING ADDRESS]. [QL HIRING EMAIL]. [QL PHONE].',
+        links: [],
+      },
+      "JOB-SMS-T1": {
+        version: "v1",
+        en: "TEST TEXT TERMS\nQuarry Lane texts · Version 1.0 · Effective [EFFECTIVE_DATE]\n\n1. Who sends them. Quarry Lane, from [SENDING NUMBER].\n2. For help. Call [QL PHONE].\n3. Privacy. See the Test Privacy Notice.",
+        es: "TÉRMINOS DE PRUEBA\nMensajes de Quarry Lane · Versión 1.0 · Vigentes desde [EFFECTIVE_DATE]\n\n1. Quién los envía. Quarry Lane, desde el [SENDING NUMBER].\n2. Para ayuda. Llame al [QL PHONE].\n3. Privacidad. Consulte el Aviso de Prueba.",
+        links: [{ en: "Test Privacy Notice", es: "Aviso de Prueba", to: "privacy" }],
+      },
+      "JOB-PAY-01": {
+        version: "v1",
+        en: "Pay: $[RATE] per load at Quarry Lane.\nNot a promise.",
+        es: "Pago: $[RATE] por carga en Quarry Lane.\nNo es una promesa.",
+        links: [],
+      },
+    },
+    messaging: {
+      "JOB-SMS-02": {
+        version: "v1",
+        firstText: t("Quarry Lane: thanks, [FIRST NAME].", "Quarry Lane: gracias, [FIRST NAME]."),
+        help: t("Quarry Lane help. Call [QL PHONE].", "Ayuda de Quarry Lane. Llame al [QL PHONE]."),
+        stop: t("Quarry Lane: no more texts.", "Quarry Lane: no más mensajes."),
+      },
     },
     contact: { phone: "+1 (555) 010-0100", email: "jobs@example.test", address: "[PENDING: John]", hours: t("[PENDING: John]") },
     nav: ["home", "careers", "contact"],
@@ -63,9 +117,6 @@ export function fixtureSite(): SiteConfig {
           "years_class_a", "dump_experience", "earliest_start", "how_heard", "sms_consent",
         ],
         howHeard: [{ value: "indeed", label: t("Indeed") }, { value: "other", label: t("Other", "Otro") }],
-        consentLabel: null,
-        consentWordingVersion: null,
-        consentLabelVersion: null,
         formVersion: "apply-1",
         fallback: t("Call or text [PENDING: John] at {phone} or email {email}", "Llama o manda texto a [PENDING: John] al {phone} o escribe a {email}"),
         nextSteps: t("[PENDING: John]"),
@@ -109,5 +160,12 @@ export function clearedSite(): SiteConfig {
   site.legal.publicIdentityCleared = true;
   site.legal.clearedBy = "Test Counsel";
   site.legal.clearedRef = "TEST-1";
+  site.legal.legalRef = "TEST-LEGAL-1";
   return approveAll(site);
+}
+
+/** Legal's blocks signed, as the session stamps them; the rest of the copy left as it is. */
+export function stampLegal(site: SiteConfig): SiteConfig {
+  for (const id of ["JOB-SMS-01", "JOB-AFF-01", "JOB-EEO-01", "JOB-ENG-01", "JOB-FRM-01", "JOB-PRV-01", "JOB-SMS-T1"]) stamp(site, id);
+  return site;
 }

@@ -1,11 +1,22 @@
 // The text pages, after flogalhq.com/careers: eyebrow, H1, sections.
 import type { ReactNode } from "react";
-import type { PVacancy } from "@/sites/public";
+import type { PLegal, PVacancy } from "@/sites/public";
 import { isPlaceholder } from "@/sites/schema";
 import { ApplyForm } from "./ApplyForm";
 import type { View } from "./context";
 import { Draft } from "./Draft";
 import { jobPosting } from "./job-posting";
+import { parseDoc, type DocBlock } from "./legal-doc";
+import { Linked } from "./Linked";
+
+/** One of Legal's single lines (JOB-EEO-01), with its band in the draft view. */
+function LegalLine({ view, line }: { view: View; line: PLegal }) {
+  return (
+    <p className="legal-line">
+      {line[view.locale]} <Draft on={line.draft} label={view.t.draft} />
+    </p>
+  );
+}
 
 function Page({ eyebrow, title, children }: { eyebrow: string; title: string; children: ReactNode }) {
   return (
@@ -84,6 +95,7 @@ export function Careers({ view, renderedAt }: { view: View; renderedAt: number }
       </ol>
       <p>{site.careers.response[locale]}</p>
       <Draft on={site.careers.response.draft} label={t.draft} />
+      <LegalLine view={view} line={site.legalCopy["JOB-EEO-01"]} />
 
       <Apply view={view} renderedAt={renderedAt} />
     </Page>
@@ -143,6 +155,7 @@ export function Job({
           <li key={i}>{item[locale]}</li>
         ))}
       </ul>
+      <LegalLine view={view} line={site.legalCopy["JOB-EEO-01"]} />
 
       <Apply view={view} renderedAt={renderedAt} />
     </Page>
@@ -193,17 +206,59 @@ export function Contact({ view }: { view: View }) {
   );
 }
 
-/** Links to the published pages. No legal text is copied into the engine. */
+/**
+ * The site's own notice (JOB-PRV-01 or JOB-SMS-T1), as Legal wrote it: Legal's title, version line and
+ * section headings. Until it is signed (and outside the draft view) the page shows its name and the label.
+ */
 export function Legal({ view, kind }: { view: View; kind: "privacy" | "sms" }) {
-  const { site, t } = view;
-  const privacy = kind === "privacy";
+  const { site, locale, t, href } = view;
+  const notice = site.legalCopy[kind === "privacy" ? "JOB-PRV-01" : "JOB-SMS-T1"];
+  const doc = parseDoc(notice[locale]);
+  const name = kind === "privacy" ? t.legal.privacyTitle : t.legal.smsTitle;
+  const linked = (text: string) => <Linked text={text} links={notice.links} locale={locale} href={href} />;
+  const block = (b: DocBlock, i: number) => {
+    switch (b.kind) {
+      case "heading":
+        return <h2 key={i}>{b.text}</h2>;
+      case "lead":
+        return (
+          <p key={i}>
+            <strong>{b.lead}</strong> {linked(b.rest)}
+          </p>
+        );
+      case "list":
+        return (
+          <ul key={i}>
+            {b.items.map((item, j) => (
+              <li key={j}>{linked(item)}</li>
+            ))}
+          </ul>
+        );
+      case "paragraph":
+        return <p key={i}>{linked(b.text)}</p>;
+    }
+  };
+  // A notice that is not a notice (the label, or a one-line text) is shown under the page's own name.
+  const titled = doc.title !== null && doc.meta !== null;
+
   return (
-    <Page eyebrow={t.legal.eyebrow} title={privacy ? t.legal.privacyTitle : t.legal.smsTitle}>
-      <p>{privacy ? t.legal.privacyBody : t.legal.smsBody}</p>
-      <p>
-        <a href={privacy ? site.legal.privacyUrl : site.legal.smsTermsUrl}>{privacy ? t.legal.privacyLink : t.legal.smsLink}</a>
-      </p>
-    </Page>
+    <section className="page">
+      <div className="page-inner">
+        <span className="eyebrow">{t.legal.eyebrow}</span>
+        <article className="legal-doc">
+          <h1>{titled ? doc.title : name}</h1>
+          {titled ? (
+            <>
+              <p className="legal-meta">{doc.meta}</p>
+              {doc.sections.flat().map(block)}
+            </>
+          ) : (
+            <p>{notice[locale]}</p>
+          )}
+        </article>
+        <Draft on={notice.draft} label={t.draft} />
+      </div>
+    </section>
   );
 }
 

@@ -18,9 +18,17 @@ const read = (file: string) => readFileSync(file, "utf8");
 
 describe("source rules", () => {
   it("src/ never names a company or a carrier credential", () => {
+    // The word USDOT is allowed (the config field and the footer label, SITE-ENGINE-1c); a number after it is not.
     for (const file of files("src")) {
-      expect(read(file), relative(engine, file)).not.toMatch(/rrtl|R&R|usdot/i);
+      expect(read(file), relative(engine, file)).not.toMatch(/rrtl|R&R/i);
+      expect(read(file), relative(engine, file)).not.toMatch(/(?:usdot|\bdot)[\s#:.-]*(?:no\.?\s*)?\d{3,}/i);
       expect(read(file), relative(engine, file)).not.toMatch(/\bMC /);
+    }
+  });
+
+  it("the source rule still sees a credential number", () => {
+    for (const bad of ["USDOT 1234567", "usdot#1234567", "DOT No. 123456"]) {
+      expect(bad).toMatch(/(?:usdot|\bdot)[\s#:.-]*(?:no\.?\s*)?\d{3,}/i);
     }
   });
 

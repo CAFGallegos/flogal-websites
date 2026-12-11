@@ -36,7 +36,7 @@ test("the brand font loads and the accent comes from the site", async ({ page })
 for (const width of [390, 1440]) {
   test(`axe is clean on the main routes at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/", "/careers", "/contact", "/es", "/es/careers", "/nope"]) {
+    for (const path of ["/", "/careers", "/contact", "/privacy", "/sms-terms", "/es", "/es/careers", "/es/privacy", "/es/sms-terms", "/nope"]) {
       await page.goto(path, { waitUntil: "networkidle" });
       const result = await new AxeBuilder({ page }).analyze();
       expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), path).toEqual([]);
@@ -123,7 +123,7 @@ test("every page has a visible way home and a language switch", async ({ page })
 test("keyboard: every stop shows a focus ring, and the phone menu opens and closes", async ({ page }) => {
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ["/", "/careers", "/contact"]) {
+    for (const path of ["/", "/careers", "/contact", "/sms-terms", "/es/privacy"]) {
       await page.goto(path, { waitUntil: "networkidle" });
       const seen: string[] = [];
       for (let i = 0; i < 80; i++) {

@@ -39,10 +39,14 @@ export function PageView({
   indexable?: boolean;
   today?: Date;
 }) {
-  const view = makeView(site, locale, attribution);
+  const view = makeView(site, locale, attribution, localePath(routePath(route), locale));
   const { t, href } = view;
   const other: Locale = locale === "en" ? "es" : "en";
   const links = site.nav.map((id) => ({ href: href(NAV_PATH[id]), label: t.nav[id] }));
+  const affiliation = site.legalCopy["JOB-AFF-01"];
+  // JOB-ENG-01 belongs on every Spanish page. Pages with the form carry it there; the rest carry it here.
+  const english = site.legalCopy["JOB-ENG-01"];
+  const hasForm = route.page === "careers" || (route.page === "job" && site.vacancies.some((v) => v.slug === route.slug));
 
   let content;
   if (route.page === "home") content = <Home view={view} />;
@@ -82,9 +86,17 @@ export function PageView({
           <div className="footer-top">
             <div className="footer-brand">
               <span className="wordmark">{site.employer}</span>
-              {site.legal.affiliationLine && (
+              <p className="footer-tagline">
+                {affiliation[locale]} <Draft on={affiliation.draft} label={t.draft} />
+              </p>
+              {locale === "es" && !hasForm && (
                 <p className="footer-tagline">
-                  {site.legal.affiliationLine[locale]} <Draft on={site.legal.affiliationLine.draft} label={t.draft} />
+                  {english.es} <Draft on={english.draft} label={t.draft} />
+                </p>
+              )}
+              {site.legal.usdot && (
+                <p className="footer-tagline">
+                  {t.footer.usdot} {site.legal.usdot}
                 </p>
               )}
             </div>

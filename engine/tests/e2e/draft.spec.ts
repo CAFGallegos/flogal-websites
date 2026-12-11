@@ -98,7 +98,7 @@ test("the default server has no job page, and the draft server has one", async (
 for (const width of [390, 1440]) {
   test(`axe is clean on the draft pages at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/", "/careers", "/jobs/draft-position", "/contact", "/es", "/es/careers"]) {
+    for (const path of ["/", "/careers", "/jobs/draft-position", "/es/jobs/draft-position", "/contact", "/es", "/es/careers"]) {
       await page.goto(path, { waitUntil: "networkidle" });
       const result = await new AxeBuilder({ page }).analyze();
       expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), path).toEqual([]);

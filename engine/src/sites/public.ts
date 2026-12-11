@@ -7,9 +7,13 @@
 // otherwise it reads [LEGAL PENDING]. `options.draft` (preview only, decided in the
 // middleware) shows unapproved copy with a `draft` mark so the template can band it.
 // Draft mode never lifts the identity gate.
-import { approvalOf } from "./approval";
-import { employerName, isCleared } from "./employer";
-import type { HeroPhoto, SiteConfig, Text, Vacancy } from "./schema";
+//
+// Legal's blocks are stored word for word and name the company. Order for them: the approval projection,
+// then the tokens (values only with the flag on), then, with the flag off, the name mask over every string.
+import { approvalOf, LEGAL_BLOCKS } from "./approval";
+import { employerName, isCleared, maskName } from "./employer";
+import type { HeroPhoto, LegalBlockId, LegalLink, Locale, SiteConfig, Text, Vacancy } from "./schema";
+import { fillTokens, hasToken } from "./tokens";
 
 type Mark = { draft?: true };
 export type PText = Text & Mark;
@@ -19,6 +23,8 @@ export interface PBlock {
   draft?: true;
 }
 export type PVacancy = Vacancy & Mark & { payDraft?: true };
+/** One of Legal's blocks as a page may show it. `version` is "" unless the text shown is the signed one. */
+export type PLegal = PText & { version: string; links: LegalLink[] };
 
 export interface PublicSite {
   employer: string;
@@ -26,20 +32,21 @@ export interface PublicSite {
   accent: string;
   logoPath: string | null;
   canonicalHost: string | null;
-  legal: { privacyUrl: string; smsTermsUrl: string; affiliationLine: PText | null };
+  /** usdot: null unless the flag is on and the config asks to show it. */
+  legal: { usdot: string | null };
+  legalCopy: Record<LegalBlockId, PLegal>;
   /** null until the identity flag is on: a phone number or address names the company as surely as its name. */
   contact: (Omit<SiteConfig["contact"], "hours"> & { hours: PText }) | null;
   nav: SiteConfig["nav"];
   home: { eyebrow: PText; title: PText; lede: PText; heroPhoto: (HeroPhoto & Mark) | null; proof: PBlock[]; offer: PBlock[] };
   careers: { intro: PText; proposition: PBlock[]; requirements: PBlock[]; steps: PBlock[]; response: PText };
   vacancies: PVacancy[];
-  apply: Omit<SiteConfig["forms"]["apply"], "fallback" | "nextSteps" | "consentLabel" | "howHeard"> & {
+  apply: Omit<SiteConfig["forms"]["apply"], "fallback" | "nextSteps" | "howHeard"> & {
     howHeard: { value: string; label: Text }[];
     /** The labels above are unapproved config text, shown in the preview draft view only. */
     howHeardDraft?: true;
     fallback: PText;
     nextSteps: PText;
-    consentLabel: PText | null;
   };
   intake: { enabled: boolean };
   seo: { title: PText; description: PText };
@@ -57,7 +64,7 @@ const PENDING: Text = { en: LABEL, es: LABEL };
 const PAY_PENDING: Text = PENDING;
 
 /** Template-owned labels for the usual answers, used until the config's own list is approved. */
-const HOW_HEARD_DEFAULTS: Record<string, Text> = {
+export const HOW_HEARD_DEFAULTS: Record<string, Text> = {
   indeed: { en: "Indeed", es: "Indeed" },
   facebook: { en: "Facebook", es: "Facebook" },
   google: { en: "Google", es: "Google" },
@@ -66,14 +73,17 @@ const HOW_HEARD_DEFAULTS: Record<string, Text> = {
   other: { en: "Other", es: "Otro" },
 };
 
-/** Replaces {employer}, {phone} and {email} in every string of a value. */
-function fill<T>(value: T, words: Record<string, string>): T {
+/**
+ * Replaces {employer}, {phone} and {email} in every string of a value, after `mask` (the name mask while
+ * the flag is off; nothing once it is on). Masking every string, not only Legal's, keeps one rule for all.
+ */
+function fill<T>(value: T, words: Record<string, string>, mask: (s: string) => string): T {
   if (typeof value === "string") {
-    return value.replace(/\{(employer|phone|email)\}/g, (_, key: string) => words[key]!) as T;
+    return mask(value).replace(/\{(employer|phone|email)\}/g, (_, key: string) => words[key]!) as T;
   }
-  if (Array.isArray(value)) return value.map((v) => fill(v, words)) as T;
+  if (Array.isArray(value)) return value.map((v) => fill(v, words, mask)) as T;
   if (typeof value === "object" && value !== null) {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fill(v, words)])) as T;
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fill(v, words, mask)])) as T;
   }
   return value;
 }
@@ -95,9 +105,20 @@ export function toPublicSite(site: SiteConfig, options: { draft?: boolean } = {}
     approved(id) ? real : draft ? { ...real, draft: true } : { title: PENDING, body: PENDING };
   const blocks = (prefix: string, list: { title: Text; body: Text }[]) => list.map((b, i) => block(`${prefix}[${i}]`, b));
 
+  /** Legal's block: signed text with its tokens filled; the draft view shows unsigned text with a mark; else the label. */
+  const legalBlock = (id: LegalBlockId): PLegal => {
+    const stored = site.legalCopy[id];
+    const filled = (locale: Locale) => fillTokens(stored[locale], site, cleared, locale);
+    const real = { en: filled("en"), es: filled("es"), links: stored.links };
+    if (approved(id)) return { ...real, version: stored.version };
+    if (draft) return { ...real, version: "", draft: true };
+    return { ...PENDING, version: "", links: [] };
+  };
+
   const vacancy = (v: Vacancy): PVacancy => {
     const copy = `vacancies.${v.slug}`;
-    const payOk = v.payTextVersion !== null && approved(`${copy}.payText`);
+    // A pay line with a gap left in it (Legal's form, JOB-PAY-01) never shows outside the draft view.
+    const payOk = v.payTextVersion !== null && approved(`${copy}.payText`) && !hasToken(v.payText.en) && !hasToken(v.payText.es);
     const pay: Pick<PVacancy, "payText" | "payDraft"> = payOk
       ? { payText: v.payText }
       : draft
@@ -135,7 +156,6 @@ export function toPublicSite(site: SiteConfig, options: { draft?: boolean } = {}
 
   const photo = site.home.heroPhoto;
   const apply = site.forms.apply;
-  const affiliation = site.legal.affiliationLine;
 
   return fill<PublicSite>(
     {
@@ -144,11 +164,8 @@ export function toPublicSite(site: SiteConfig, options: { draft?: boolean } = {}
       accent: site.brand.accent,
       logoPath: cleared ? site.brand.logoPath : null,
       canonicalHost: cleared ? site.seo.canonicalHost : null,
-      legal: {
-        privacyUrl: site.legal.privacyUrl,
-        smsTermsUrl: site.legal.smsTermsUrl,
-        affiliationLine: cleared && affiliation ? text("legal.affiliationLine", affiliation) : null,
-      },
+      legal: { usdot: cleared && site.legal.showUsdot && site.legal.usdot !== "" ? site.legal.usdot : null },
+      legalCopy: Object.fromEntries(LEGAL_BLOCKS.map((id) => [id, legalBlock(id)])) as Record<LegalBlockId, PLegal>,
       contact: cleared ? { ...site.contact, hours: text("contact.hours", site.contact.hours) } : null,
       nav: site.nav,
       home: {
@@ -170,10 +187,6 @@ export function toPublicSite(site: SiteConfig, options: { draft?: boolean } = {}
       apply: {
         fields: apply.fields,
         ...howHeard(),
-        consentLabel:
-          apply.consentLabel && (approved("forms.apply.consentLabel") || draft) ? text("forms.apply.consentLabel", apply.consentLabel) : null,
-        consentWordingVersion: apply.consentWordingVersion,
-        consentLabelVersion: apply.consentLabelVersion,
         formVersion: apply.formVersion,
         fallback: text("forms.apply.fallback", apply.fallback),
         nextSteps: text("forms.apply.nextSteps", apply.nextSteps),
@@ -186,5 +199,6 @@ export function toPublicSite(site: SiteConfig, options: { draft?: boolean } = {}
       i18n: site.i18n,
     },
     words,
+    cleared ? (s) => s : (s) => maskName(s, site),
   );
 }

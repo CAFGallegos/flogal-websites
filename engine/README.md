@@ -42,7 +42,8 @@ Edit shared styles in the root `shared/` folder only.
 3. Write `{employer}`, `{phone}` and `{email}` in copy. Never type the company name, and never a
    DOT or MC number: the build fails.
 4. Unknown facts stay `[PENDING: who]` or `[LEGAL PENDING]`. Do not invent them.
-5. Pay text stays a placeholder until `payTextVersion` names the approved wording, and even then
+5. Pay text stays a placeholder until `payTextVersion` names the approved wording and it is stamped
+   with no `[TOKEN]` left in it (fill Legal's `JOB-PAY-01` form first), and even then
    only a vacancy's pay line may carry a dollar amount or a rate ("per hour", "a week", "cpm",
    "per mile", "weekly", and the Spanish forms). Anywhere else the build fails, until Legal rules
    on how pay may be stated.
@@ -54,12 +55,18 @@ Edit shared styles in the root `shared/` folder only.
 `legal.publicIdentityCleared` decides whether the company is named anywhere: pages, titles,
 search data, generated files.
 
-- **Off (default):** the name reads `[Employer]`, the logo, affiliation line and own host are
-  hidden, and the site is noindex with an empty sitemap.
-- **On:** only after Legal has cleared the public identity in writing. The same edit records
-  `legal.clearedBy` (who) and `legal.clearedRef` (the document), sets the exact `legal.legalName`
-  and a real `seo.canonicalHost`. The build refuses the flag without them. Only Carlos pushes it,
-  with that paper in hand.
+- **Off (default):** the name reads `[Employer]`, the logo and own host are hidden, the site is
+  noindex with an empty sitemap, and every spelling of the name inside Legal's blocks (which are
+  stored word for word) is replaced by `[Employer]` (see "Legal's blocks").
+- **On:** only after Legal has cleared the public identity in writing. The same edit records three
+  references, sets the exact `legal.legalName`, a real `seo.canonicalHost` and a value for every token
+  Legal's blocks use. The build refuses the flag without them. Only Carlos pushes it, with the papers
+  in hand. The references (02 Legal, 2026-12-10), for the `rrtl` site:
+  - `legal.clearedBy`: `John Pletcher, Manager, RRTL LLC`
+  - `legal.clearedRef`: the signed Careers Website Authorization RRTL-WEB-01, by file name and date
+  - `legal.legalRef`: `LEGAL-2026-12-10-rrtl-driver-jobs-site-answers.md, 2026-12-10`
+- `legal.usdot` (digits) shows in the footer only with the flag on **and** `legal.showUsdot: true`.
+  Off by default; John and Carlos decide. Copy still may not carry a DOT or MC number.
 
 The flag also gates `contact.phone`, `contact.address`, `contact.email` and `contact.hours`: a phone
 number identifies the company as surely as its name. Off, the pages show one generic line instead,
@@ -74,8 +81,8 @@ No list of phrases can catch all of that, so the gate is a stamp, not a pattern.
 
 - Every block of copy has an id (see `src/sites/approval.ts`): each line of the hero, each proof,
   offer, proposition, requirement and step block, the careers intro and response, office hours,
-  the affiliation line, the SEO text, the apply fallback, next steps and consent label, each vacancy,
-  and each vacancy's pay line.
+  the SEO text, the apply fallback, next steps, each vacancy, each vacancy's pay line, and each of
+  Legal's blocks (see "Legal's blocks").
 - A block's stamp lives in the site config's `approvals`, keyed by that id:
   `{ sha256, by, ref, at }`. `sha256` is the hash of the block's exact text (both languages, as stored).
 - The public projection (`src/sites/public.ts`) shows a block only while its stamp matches. Edit one
@@ -90,6 +97,34 @@ No list of phrases can catch all of that, so the gate is a stamp, not a pattern.
   `npm run stamp -- <site> "<block id>" --by "<who signed>" --ref "<the paper>"` and pastes what it prints
   into `approvals`. `npm run stamp -- <site> --list` shows where every block stands. The command
   prints and writes nothing.
+
+## Legal's blocks
+
+`legalCopy` holds Legal's wording word for word, English and Spanish, keyed by Legal's id, with
+Legal's version. Never edit it for style or length: if a block does not fit, the template changes.
+
+| Id | Where it shows | Stamp |
+|---|---|---|
+| `JOB-SMS-01` | the text-consent checkbox label (its two phrases link to `/sms-terms` and `/privacy`) | 02 Legal |
+| `JOB-AFF-01` | the footer of every page | 02 Legal |
+| `JOB-EEO-01` | the careers page and the position page | 02 Legal |
+| `JOB-ENG-01` | the top of the form (both languages), and the footer of Spanish pages without a form | 02 Legal |
+| `JOB-FRM-01` | under the form's fields | 02 Legal |
+| `JOB-PRV-01` | `/privacy` and `/es/privacy`, Legal's headings as written | 02 Legal |
+| `JOB-SMS-T1` | `/sms-terms` and `/es/sms-terms`, Legal's headings as written | 02 Legal |
+| `JOB-PAY-01` | nowhere: Legal's pay form with its gaps. A vacancy's `payText` is filled from it with RRTL's numbers and then stamped by John | none |
+
+`messaging.JOB-SMS-02` (first text, HELP, STOP) is stored for the text program and shown nowhere.
+
+- Each block is stamped like any other (`npm run stamp -- rrtl "JOB-AFF-01" ...`); its version is part of
+  what is signed. The link phrases are part of the signed text; where they point is configuration.
+- Tokens (`[EFFECTIVE_DATE]`, `[RRTL PHONE]`, ...) stay in the stored text, so the stamp covers the
+  text with its gaps. `legal.tokens` gives each its kind, value and placeholder. Values show only with
+  the flag on; until then, or while a value is empty, the placeholder shows. `[RRTL HIRING EMAIL]` is
+  `jobs@rrtltrucking.com` already; the date, address, phone and sending number are filled on domain day.
+- Legal's text names the company, so the build checks the name rules on what the identity gate leaves
+  of it: a spelling the gate would miss fails the build.
+- A pay line that still holds a `[TOKEN]` never shows outside the draft view, and cannot be stamped.
 
 **Reading the draft.** With `ENGINE_SHOW_UNAPPROVED=1`, the preview draft shows unapproved copy as
 written, each block with a "DRAFT: not approved" band, so John and Legal can read it. It is honoured
@@ -109,6 +144,11 @@ Set it on Preview deployments only.
 
 **Domain day:** add the host to `sites/domains.json`, **remove `ENGINE_PREVIEW_SITE` from the
 Vercel project**, then connect the domain.
+
+- `rrtl`: the host is **`rrtltrucking.com`** (bought 2026-12-10). It is not in `domains.json` yet: the
+  build refuses a host for a site whose flag is off. The same edit sets `seo.canonicalHost`, the token
+  values (effective date, mailing address, phone, sending number) and moves `contact.email` to
+  `jobs@rrtltrucking.com`.
 
 ## Vercel settings
 

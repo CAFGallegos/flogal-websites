@@ -1,5 +1,6 @@
 // Template strings. Per-company copy lives in the site config, in both languages.
-// Spanish follows docs/glossary.md (tú, US Mexican-Spanish trucking usage).
+// Spanish follows docs/glossary.md: this site speaks usted (Legal's blocks are in usted, one register
+// per page); US Mexican-Spanish trucking usage. A unit test lists the tú forms that must not appear.
 import type { Locale } from "@/sites/schema";
 
 const en = {
@@ -57,26 +58,20 @@ const en = {
     choose: "Choose one",
     yes: "Yes",
     no: "No",
-    consentPending: "[LEGAL PENDING] Consent to receive text messages.",
-    privacyLead: "Read the",
-    privacy: "Privacy Policy",
   },
   contact: {
     eyebrow: "Contact", title: "Talk with us", phone: "Phone", email: "Email", address: "Address", hours: "Office hours",
     pending: "Contact details are published when this site opens.",
   },
+  // The two notices' names, as Legal names them (JOB-SMS-01).
   legal: {
     eyebrow: "Legal",
-    company: "Legal",
-    privacyTitle: "Privacy Policy",
-    privacyBody: "The published privacy policy is at the link below.",
-    privacyLink: "Read the Privacy Policy",
-    smsTitle: "SMS Terms",
-    smsBody: "The published text message terms are at the link below.",
-    smsLink: "Read the SMS Terms",
+    privacyTitle: "Applicant Privacy Notice",
+    smsTitle: "Text Message Terms",
   },
   notFound: { title: "Page not found", body: "That address has no page.", link: "Go to the home page" },
-  footer: { company: "Company", legal: "Legal" },
+  // The label before the carrier number, shown only with the identity flag on and the config asking for it.
+  footer: { company: "Company", legal: "Legal", usdot: "USDOT" },
 };
 
 export type Dictionary = typeof en;
@@ -89,10 +84,10 @@ const es: Dictionary = {
   mainNav: "Principal",
   footerNav: "Pie de página",
   nav: { home: "Inicio", careers: "Empleos", contact: "Contacto" },
-  apply: "Aplica",
+  apply: "Aplicar",
   home: {
     cta: "Ver vacantes",
-    tiles: { positions: "Vacantes", apply: "Aplica", contact: "Contacto" },
+    tiles: { positions: "Vacantes", apply: "Aplicar", contact: "Contacto" },
     offerEyebrow: "El trabajo",
     offerTitle: "Qué ofrece el trabajo",
     offerLink: "Ver todos los detalles",
@@ -101,9 +96,9 @@ const es: Dictionary = {
   },
   careers: {
     eyebrow: "Empleos",
-    title: "Trabaja en {employer}",
+    title: "Trabaje en {employer}",
     positions: "Vacantes",
-    none: "Por ahora no hay vacantes. Contáctanos y pregunta por la próxima.",
+    none: "Por ahora no hay vacantes. Contáctenos y pregunte por la próxima.",
     view: "Ver vacante",
     offer: "Qué ofrece el trabajo",
     requirements: "Requisitos",
@@ -127,35 +122,27 @@ const es: Dictionary = {
     last_name: "Apellido",
     mobile: "Número de celular",
     email: "Correo (opcional)",
-    city: "Ciudad donde vives",
-    cdl_a: "¿Tienes CDL clase A?",
+    city: "Ciudad donde vive",
+    cdl_a: "¿Tiene CDL clase A?",
     years_class_a: "Años manejando clase A",
-    dump_experience: "¿Tienes experiencia en volteo o góndola?",
-    earliest_start: "Primera fecha en que puedes empezar",
-    how_heard: "¿Cómo supiste de nosotros?",
-    choose: "Elige una opción",
+    dump_experience: "¿Tiene experiencia en volteo o góndola?",
+    earliest_start: "Primera fecha en que puede empezar",
+    how_heard: "¿Cómo supo de nosotros?",
+    choose: "Elija una opción",
     yes: "Sí",
     no: "No",
-    consentPending: "[LEGAL PENDING] Consentimiento para recibir mensajes de texto.",
-    privacyLead: "Lee la",
-    privacy: "Política de Privacidad",
   },
   contact: {
-    eyebrow: "Contacto", title: "Habla con nosotros", phone: "Teléfono", email: "Correo", address: "Dirección", hours: "Horario de oficina",
+    eyebrow: "Contacto", title: "Hable con nosotros", phone: "Teléfono", email: "Correo", address: "Dirección", hours: "Horario de oficina",
     pending: "Los datos de contacto se publican cuando abra este sitio.",
   },
   legal: {
     eyebrow: "Legal",
-    company: "Legal",
-    privacyTitle: "Política de Privacidad",
-    privacyBody: "La política de privacidad publicada, en inglés, está en el enlace de abajo.",
-    privacyLink: "Leer la Política de Privacidad",
-    smsTitle: "Términos de SMS",
-    smsBody: "Los términos de mensajes de texto publicados, en inglés, están en el enlace de abajo.",
-    smsLink: "Leer los Términos de SMS",
+    privacyTitle: "Aviso de Privacidad para Solicitantes",
+    smsTitle: "Términos de Mensajes de Texto",
   },
   notFound: { title: "No encontramos esa página", body: "Esa dirección no tiene página.", link: "Ir al inicio" },
-  footer: { company: "Empresa", legal: "Legal" },
+  footer: { company: "Empresa", legal: "Legal", usdot: "USDOT" },
 };
 
 export const dictionary: Record<Locale, Dictionary> = { en, es };
